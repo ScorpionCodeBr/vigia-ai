@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test runner
+        run: pip install pytest
+      - name: Run unit tests
+        run: python -m pytest tests/ -q
+      - name: Smoke-test the CLI on synthetic examples
+        run: |
+          PYTHONPATH=src python -m vigia_ai teto examples/teto.csv > /dev/null
+          PYTHONPATH=src python -m vigia_ai idi examples/idi.csv > /dev/null
+          PYTHONPATH=src python -m vigia_ai fracionamento examples/fracionamento.csv > /dev/null
+          PYTHONPATH=src python -m vigia_ai sobrepreco examples/sobrepreco.csv > /dev/null
+          PYTHONPATH=src python -m vigia_ai benford examples/benford.csv > /dev/null

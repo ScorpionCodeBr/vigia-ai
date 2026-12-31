@@ -1,0 +1,78 @@
+# VIGIA-AI — Arquitectura Abierta de Fiscalización Presupuestaria Continua mediante Inteligencia Artificial
+
+*VIGIA-AI — Open Architecture for Continuous Public-Budget Oversight by Artificial Intelligence*
+*VIGIA-AI — Arquitetura Aberta de Fiscalização Orçamentária Contínua por Inteligência Artificial*
+
+> **Nota abierta:** Las ideas, la arquitectura y los métodos reunidos en este repositorio se publican para debate público y libre implementación. **Cualquier país, gobierno, órgano público o regulador, institución o empresa puede aplicarlos e implementarlos — en todo o en parte, en lo que corresponda a su competencia y a su ordenamiento jurídico — adaptándolos a su realidad, sin necesidad de autorización.**
+
+**VIGIA-AI** (*Verificação Inteligente de Gastos e Integridade Administrativa* — Verificación Inteligente de Gastos e Integridad Administrativa) es una arquitectura de código abierto, con motor de detección funcional, para la auditoría continua del gasto público. Combina reglas deterministas derivadas directamente de la legislación (*Compliance as Code*) con estadística robusta, IA y análisis de grafos, en dos modos: **modo preventivo integrado** (bloqueo de compromisos irregulares antes de la liquidación) y **modo ciudadano distribuido** (software libre ejecutable en una computadora común, para que cualquier ciudadano audite datos públicos y produzca evidencias reproducibles).
+
+## El problema
+
+La fiscalización del dinero público sigue siendo mayoritariamente manual, muestral y posterior al daño (*ex post*). Esa asimetría sostiene tres patologías: (1) la burla al techo constitucional remuneratorio (Art. 37, XI, Constitución de 1988) mediante partidas disfrazadas de indemnizatorias — los *penduricalhos*; (2) la desviación de finalidad de partidas vinculadas (merienda/PNAE, salud/SUS, educación básica/FUNDEB) hacia compras ajenas a la partida; y (3) los fraudes en licitaciones — sobreprecio, cotizaciones simuladas, pliegos dirigidos, fraccionamiento de gastos y carteles mediante empresas fantasma.
+
+## Arquitectura híbrida (neurosimbólica) en 4 capas
+
+| Capa | Función |
+|---|---|
+| **1 — ETL Abierto** | Recolección continua de fuentes oficiales (PNCP, Portal de la Transparencia, SIAFI, SICONFI, Diarios Oficiales, Panel de Remuneración del CNJ, NF-e, QSA), con OCR de PDF escaneados a tablas Apache Parquet. |
+| **2 — Motor Normativo Determinista** | *Compliance as Code*: techo consolidado por CPF, traba de compatibilidad Partida × NCM/CATMAT/CNAE, agregación de fraccionamiento frente al Art. 75 de la Ley nº 14.133/2021. |
+| **3 — Motor de IA y Estadística Antifraude** | Estandarización semántica de precios (embeddings), Z-Score Robusto, análisis de grafos/GNN para carteles y empresas fantasma, forense de Benford, auditor de pliegos por LLM. |
+| **4 — Inmutabilidad, Explicabilidad y Acción** | Rastros de evidencia con SHA-256 / Merkle Trees; bloqueo cautelar en el modo preventivo; paneles de riesgo y borradores de representación en el modo ciudadano. |
+
+## Vectores de fraude (resumen)
+
+| Vector | Método principal de detección |
+|---|---|
+| Superación del techo / complementos disfrazados | Consolidación por CPF + Índice de Desnaturalización Indemnizatoria — IDI = f_t × u_c × min(1, r_s/0,20); señala con f_t ≥ 0,75 y u_c ≥ 0,80 |
+| Desviación de finalidad | Matriz determinista Partida × NCM/CNAE + clasificador NLP |
+| Sobreprecio / sobrefacturación | Embeddings CATMAT + Z-Score Robusto: Z = 0,6745 × (P − mediana) / MAD; alerta > 2,5, crítico > 3,5 |
+| Cartel / empresa fantasma | Grafos heterogéneos (QSA, direcciones, ofertas) + GNN |
+| Fraccionamiento de gasto | Agregación determinista por subelemento y unidad gestora frente a los límites del Art. 75 |
+| Pliego direccionado | LLM auditor + RAG sobre jurisprudencia del TCU y Ley nº 14.133/2021 |
+
+Detalle completo: [docs/paper.es.md](docs/paper.es.md) · [Manifiesto](MANIFESTO.es.md)
+
+## Lea en su idioma
+
+| Lengua | Artículo | Manifiesto | README |
+|---|---|---|---|
+| Español | [docs/paper.es.md](docs/paper.es.md) | [MANIFESTO.es.md](MANIFESTO.es.md) | este archivo |
+| English | [docs/paper.md](docs/paper.md) | [MANIFESTO.md](MANIFESTO.md) | [README.md](README.md) |
+| Português | [docs/paper.pt-BR.md](docs/paper.pt-BR.md) | [MANIFESTO.pt-BR.md](MANIFESTO.pt-BR.md) | [README.pt-BR.md](README.pt-BR.md) |
+
+Sitio (GitHub Pages): carpetas `pt/`, `en/` y `es/` en este repositorio.
+
+## Ejecute los detectores del MVP
+
+El motor determinista de la Fase 1 está implementado en Python puro (solo biblioteca estándar) en `src/vigia_ai/`, con una CLI que emite un informe JSON reproducible (SHA-256 del archivo de entrada, versión del código, parámetros):
+
+```bash
+pip install -e .
+vigia-ai teto          examples/teto.csv
+vigia-ai idi           examples/idi.csv
+vigia-ai fracionamento examples/fracionamento.csv
+vigia-ai sobrepreco    examples/sobrepreco.csv
+vigia-ai benford       examples/benford.csv
+# o, sin instalar:
+PYTHONPATH=src python3 -m vigia_ai teto examples/teto.csv
+```
+
+Todos los datos en `examples/` son **sintéticos** y están rotulados como tales. Pruebas:
+
+```bash
+pip install pytest && python3 -m pytest tests/ -q
+```
+
+## Hoja de ruta
+
+- **Fase 1 (MVP):** Conectores para PNCP, Portal de la Transparencia Federal y QSA; motor determinista de fraccionamiento y sobreprecio. *(Porción del motor de detectores entregada en este repositorio.)*
+- **Fase 2 (Inteligencia Antifraude):** Estandarización semántica CATMAT/NCM por embeddings, Z-Score Robusto regionalizado y constructor local de grafos societarios.
+- **Fase 3 (Techo Constitucional y Desviación de Finalidad):** Colectores de nóminas de tribunales/entes estatales, IDI a escala y matriz de compatibilidad de partidas vinculadas (PNAE/FUNDEB/SUS).
+- **Fase 4 (Acción Cívica):** Interfaz web local amigable para ciudadanos no técnicos y generador automatizado de expedientes técnicos y borradores de representación.
+
+Vea [docs/ROADMAP.md](docs/ROADMAP.md) para los sub-hitos nombrados y la regla honesta de la v1.0.
+
+## Licencia
+
+Código: **GNU AGPLv3** — vea [LICENSE](LICENSE). La licencia forma parte del diseño de salvaguardas: ninguna caja negra puede fiscalizar a otra caja negra, y el código no puede ser capturado para cegar alertas contra grupos específicos. Los textos (artículo y manifiesto) pueden reproducirse y adaptarse con indicación de esta fuente.

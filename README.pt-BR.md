@@ -1,0 +1,78 @@
+# VIGIA-AI — Arquitetura Aberta de Fiscalização Orçamentária Contínua por Inteligência Artificial
+
+*VIGIA-AI — Open Architecture for Continuous Public-Budget Oversight by Artificial Intelligence*
+*VIGIA-AI — Arquitectura Abierta de Fiscalización Presupuestaria Continua mediante Inteligencia Artificial*
+
+> **Nota aberta:** As ideias, a arquitetura e os métodos reunidos neste repositório são publicados para debate público e livre implementação. **Qualquer país, governo, órgão público ou regulador, instituição ou empresa pode aplicá-los e implementá-los — no todo ou em parte, no que couber à sua competência e ao seu ordenamento jurídico — adaptando-os à sua realidade, sem necessidade de autorização.**
+
+O **VIGIA-AI** (*Verificação Inteligente de Gastos e Integridade Administrativa*) é uma arquitetura de código aberto, com motor de detecção funcional, para auditoria contínua dos gastos públicos. Combina regras determinísticas derivadas diretamente da legislação (*Compliance as Code*) com estatística robusta, IA e análise de grafos, em dois modos: **modo preventivo integrado** (bloqueio de empenhos irregulares antes da liquidação) e **modo cidadão distribuído** (software livre executável em computador comum, para que qualquer cidadão audite dados públicos e produza evidências reproduzíveis).
+
+## O problema
+
+A fiscalização do dinheiro público ainda é majoritariamente manual, amostral e posterior ao dano (*ex post*). Essa assimetria sustenta três patologias: (1) burla ao teto constitucional remuneratório (Art. 37, XI, CF/88) por verbas disfarçadas de indenizatórias — os *penduricalhos*; (2) desvio de finalidade de verbas vinculadas (merenda/PNAE, saúde/SUS, educação básica/FUNDEB) para compras estranhas à rubrica; e (3) fraudes em licitações — sobrepreço, cotações simuladas, editais direcionados, fracionamento de despesas e cartéis por empresas de fachada.
+
+## Arquitetura híbrida (neuro-simbólica) em 4 camadas
+
+| Camada | Função |
+|---|---|
+| **1 — ETL Aberto** | Coleta contínua de fontes oficiais (PNCP, Portal da Transparência, SIAFI, SICONFI, Diários Oficiais, Painel de Remuneração do CNJ, NF-e, QSA), com OCR de PDFs escaneados para tabelas Apache Parquet. |
+| **2 — Motor Normativo Determinístico** | *Compliance as Code*: teto consolidado por CPF, trava de compatibilidade Rubrica × NCM/CATMAT/CNAE, agregação de fracionamento frente ao Art. 75 da Lei nº 14.133/2021. |
+| **3 — Motor de IA e Estatística Antifraude** | Padronização semântica de preços (embeddings), Z-Score Robusto, análise de grafos/GNNs para cartéis e empresas de fachada, forense de Benford, auditor de editais por LLM. |
+| **4 — Imutabilidade, Explicabilidade e Ação** | Trilhas de evidência com SHA-256 / Merkle Trees; bloqueio cautelar no modo preventivo; painéis de risco e minutas de representação no modo cidadão. |
+
+## Vetores de fraude (resumo)
+
+| Vetor | Método principal de detecção |
+|---|---|
+| Estouro do teto / penduricalhos | Consolidação por CPF + Índice de Desnaturação Indenizatória — IDI = f_t × u_c × min(1, r_s/0,20); sinaliza com f_t ≥ 0,75 e u_c ≥ 0,80 |
+| Desvio de finalidade | Matriz determinística Rubrica × NCM/CNAE + classificador NLP |
+| Sobrepreço / superfaturamento | Embeddings CATMAT + Z-Score Robusto: Z = 0,6745 × (P − mediana) / MAD; alerta > 2,5, crítico > 3,5 |
+| Cartel / empresa de fachada | Grafos heterogêneos (QSA, endereços, lances) + GNNs |
+| Fracionamento de despesa | Agregação determinística por subelemento e UG frente aos limites do Art. 75 |
+| Edital direcionado | LLM auditor + RAG sobre jurisprudência do TCU e Lei nº 14.133/2021 |
+
+Detalhe completo: [docs/paper.pt-BR.md](docs/paper.pt-BR.md) · [Manifesto](MANIFESTO.pt-BR.md)
+
+## Leia no seu idioma
+
+| Língua | Paper | Manifesto | README |
+|---|---|---|---|
+| Português | [docs/paper.pt-BR.md](docs/paper.pt-BR.md) | [MANIFESTO.pt-BR.md](MANIFESTO.pt-BR.md) | este arquivo |
+| English | [docs/paper.md](docs/paper.md) | [MANIFESTO.md](MANIFESTO.md) | [README.md](README.md) |
+| Español | [docs/paper.es.md](docs/paper.es.md) | [MANIFESTO.es.md](MANIFESTO.es.md) | [README.es.md](README.es.md) |
+
+Site (GitHub Pages): pastas `pt/`, `en/` e `es/` neste repositório.
+
+## Rode os detectores do MVP
+
+O motor determinístico da Fase 1 está implementado em Python puro (somente biblioteca padrão) em `src/vigia_ai/`, com CLI que emite relatório JSON reproduzível (SHA-256 do arquivo de entrada, versão do código, parâmetros):
+
+```bash
+pip install -e .
+vigia-ai teto          examples/teto.csv
+vigia-ai idi           examples/idi.csv
+vigia-ai fracionamento examples/fracionamento.csv
+vigia-ai sobrepreco    examples/sobrepreco.csv
+vigia-ai benford       examples/benford.csv
+# ou, sem instalar:
+PYTHONPATH=src python3 -m vigia_ai teto examples/teto.csv
+```
+
+Todos os dados em `examples/` são **sintéticos** e rotulados como tal. Testes:
+
+```bash
+pip install pytest && python3 -m pytest tests/ -q
+```
+
+## Roadmap
+
+- **Fase 1 (MVP):** Conectores para PNCP, Portal da Transparência Federal e QSA; motor determinístico de fracionamento e sobrepreço. *(Fatia do motor de detectores entregue neste repositório.)*
+- **Fase 2 (Inteligência Antifraude):** Padronização semântica CATMAT/NCM por embeddings, Z-Score Robusto regionalizado e construtor local de grafos societários.
+- **Fase 3 (Teto Constitucional e Desvio de Finalidade):** Coletores de folhas de tribunais/entes estaduais, IDI em escala e matriz de compatibilidade de verbas vinculadas (PNAE/FUNDEB/SUS).
+- **Fase 4 (Ação Cívica):** Interface web local amigável para cidadãos não técnicos e gerador automatizado de dossiês técnicos e minutas de representação.
+
+Veja [docs/ROADMAP.md](docs/ROADMAP.md) para os sub-marcos nomeados e a régua honesta da v1.0.
+
+## Licença
+
+Código: **GNU AGPLv3** — veja [LICENSE](LICENSE). A licença faz parte do desenho de salvaguardas: nenhuma caixa-preta pode fiscalizar outra caixa-preta, e o código não pode ser capturado para cegar alertas contra grupos específicos. Os textos (paper e manifesto) podem ser reproduzidos e adaptados com indicação desta fonte.

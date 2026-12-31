@@ -1,0 +1,78 @@
+# VIGIA-AI — Open Architecture for Continuous Public-Budget Oversight by Artificial Intelligence
+
+*VIGIA-AI — Arquitetura Aberta de Fiscalização Orçamentária Contínua por Inteligência Artificial*
+*VIGIA-AI — Arquitectura Abierta de Fiscalización Presupuestaria Continua mediante Inteligencia Artificial*
+
+> **Open note:** The ideas, architecture and methods in this repository are published for public debate and free implementation. **Any country, government, public body or regulator, institution or company may apply and implement them — in whole or in part, as applicable to its competence and legal order — adapting them to its own reality, without any need for authorization.**
+
+**VIGIA-AI** (*Verificação Inteligente de Gastos e Integridade Administrativa* — Intelligent Verification of Spending and Administrative Integrity) is an open-source architecture and working detector engine for continuous auditing of public spending. It combines deterministic rules derived directly from legislation (*Compliance as Code*) with robust statistics, AI and graph analysis, in two modes: an **integrated preventive mode** (blocking irregular commitments before settlement) and a **distributed citizen mode** (free software that runs on an ordinary computer so any citizen can audit public data and produce reproducible evidence).
+
+## The problem
+
+Oversight of public money is still mostly manual, sampling-based and *ex post* — after the damage. That asymmetry sustains three pathologies: (1) circumvention of the constitutional pay ceiling (Art. 37, XI, CF/88) through items disguised as indemnities — the *penduricalhos*; (2) diversion of earmarked funds (school meals/PNAE, health/SUS, basic education/FUNDEB) to unrelated purchases; and (3) procurement fraud — overpricing, simulated quotes, steered tender notices, expense splitting and cartels run through shell companies.
+
+## The 4-layer hybrid (neuro-symbolic) architecture
+
+| Layer | Function |
+|---|---|
+| **1 — Open ETL** | Continuous collection from official sources (PNCP, Transparency Portal, SIAFI, SICONFI, Official Gazettes, CNJ pay panel, NF-e, QSA), OCR of scanned PDFs into Apache Parquet tables. |
+| **2 — Deterministic Normative Engine** | *Compliance as Code*: consolidated ceiling per taxpayer ID, budget-line × NCM/CATMAT/CNAE compatibility lock, expense-splitting aggregation vs. Art. 75 of Law 14,133/2021. |
+| **3 — AI & Anti-Fraud Statistics Engine** | Semantic price standardisation (embeddings), Robust Z-Score, graph analysis/GNNs for cartels and shell companies, Benford forensics, LLM tender-notice auditor. |
+| **4 — Immutability, Explainability, Action** | SHA-256 / Merkle-tree evidence trails; precautionary blocking in preventive mode; risk dashboards and draft representations in citizen mode. |
+
+## Fraud vectors (summary)
+
+| Vector | Main detection method |
+|---|---|
+| Ceiling breach / disguised perks | Consolidation per CPF + Indemnity Denaturation Index — IDI = f_t × u_c × min(1, r_s/0.20); flags at f_t ≥ 0.75 and u_c ≥ 0.80 |
+| Diversion of earmarked funds | Deterministic budget-line × NCM/CNAE matrix + NLP classifier |
+| Overpricing / overbilling | CATMAT embeddings + Robust Z-Score: Z = 0.6745 × (P − median) / MAD; alert > 2.5, critical > 3.5 |
+| Cartel / shell company | Heterogeneous graphs (QSA, addresses, bids) + GNNs |
+| Expense splitting | Deterministic aggregation per sub-element and management unit vs. Art. 75 limits |
+| Steered tender notice | LLM auditor + RAG over TCU case law and Law 14,133/2021 |
+
+Full detail: [docs/paper.md](docs/paper.md) · [Manifesto](MANIFESTO.md)
+
+## Read in your language
+
+| Language | Paper | Manifesto | README |
+|---|---|---|---|
+| English | [docs/paper.md](docs/paper.md) | [MANIFESTO.md](MANIFESTO.md) | this file |
+| Português | [docs/paper.pt-BR.md](docs/paper.pt-BR.md) | [MANIFESTO.pt-BR.md](MANIFESTO.pt-BR.md) | [README.pt-BR.md](README.pt-BR.md) |
+| Español | [docs/paper.es.md](docs/paper.es.md) | [MANIFESTO.es.md](MANIFESTO.es.md) | [README.es.md](README.es.md) |
+
+Website (GitHub Pages): `pt/`, `en/` and `es/` in this repository.
+
+## Run the MVP detectors
+
+The Phase 1 deterministic engine is implemented in pure Python (standard library only) under `src/vigia_ai/`, with a CLI that emits a reproducible JSON report (SHA-256 of the input file, code version, parameters):
+
+```bash
+pip install -e .
+vigia-ai teto          examples/teto.csv
+vigia-ai idi           examples/idi.csv
+vigia-ai fracionamento examples/fracionamento.csv
+vigia-ai sobrepreco    examples/sobrepreco.csv
+vigia-ai benford       examples/benford.csv
+# or, without installing:
+PYTHONPATH=src python3 -m vigia_ai teto examples/teto.csv
+```
+
+All data under `examples/` is **synthetic** and labelled as such. Tests:
+
+```bash
+pip install pytest && python3 -m pytest tests/ -q
+```
+
+## Roadmap
+
+- **Phase 1 (MVP):** PNCP / Federal Transparency Portal / QSA connectors; deterministic splitting and overpricing engine. *(Detector engine slice delivered in this repository.)*
+- **Phase 2 (Anti-Fraud Intelligence):** Semantic CATMAT/NCM standardisation by embeddings, regionalised Robust Z-Score, local corporate-graph builder.
+- **Phase 3 (Constitutional Ceiling & Diversion of Purpose):** Court/state payroll collectors, IDI at scale, earmarked-funds compatibility matrix (PNAE/FUNDEB/SUS).
+- **Phase 4 (Civic Action):** Friendly local web UI for non-technical citizens; automated generator of technical dossiers and draft representations.
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for named sub-milestones and the honest v1.0 ruler.
+
+## License
+
+Code: **GNU AGPLv3** — see [LICENSE](LICENSE). The licence is part of the safeguard design: no black box may oversee another black box, and the code cannot be captured to blind alerts against specific groups. Texts (paper and manifesto) may be reproduced and adapted with attribution of this source.

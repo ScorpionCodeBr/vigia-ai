@@ -1,0 +1,135 @@
+# VIGIA-AI — Technical-Legal Paper
+
+## An Open Architecture for Continuous Public-Budget Oversight by Artificial Intelligence
+
+### Preventive Control, Anti-Fraud Detection and Distributed Citizen Auditing
+
+**Abstract:** Traditional oversight of public spending operates predominantly on a sampling basis, manually and after the damage has occurred (*ex post*), creating an informational asymmetry that favours diversion of earmarked funds, overpricing in public procurement and circumvention of the constitutional pay ceiling. This article proposes a hybrid, open-source computational architecture — named **VIGIA-AI** (*Verificação Inteligente de Gastos e Integridade Administrativa* — Intelligent Verification of Spending and Administrative Integrity) — that combines deterministic rules derived directly from legislation (*Compliance as Code*) with Artificial Intelligence models, robust statistics and graph analysis. The system is designed in two operating modes: (i) an **integrated preventive mode**, capable of blocking irregular commitments and purchases in real time before settlement; and (ii) a **distributed citizen mode**, structured as free software runnable on home computers so that any citizen can audit public databases, validate mathematically reproducible evidence and contribute new detection modules via GitHub.
+
+**Keywords:** Continuous Auditing; Artificial Intelligence; Social Control; Administrative Law; Anti-Fraud; Public Procurement; Computational Transparency.
+
+## 1. Introduction and Delimitation of the Problem
+
+Control over public resources faces a structural bottleneck of scale. Courts of Accounts, Public Prosecution Services and Comptroller Offices deal daily with millions of budget commitments, invoices, payrolls and procurement procedures spread across the Federal Union, States, Municipalities and autonomous Branches of government. Because human auditing capacity is finite, oversight occurs mostly by sampling or after complaints — almost always when the public treasury has already suffered damage that is difficult to reverse.
+
+This operational limitation allows three central pathologies of Public Administration to persist:
+
+1. **Circumvention of the Constitutional Ceiling (Art. 37, XI, Brazilian Federal Constitution of 1988):** Payment of remuneration far above the constitutional limit by fragmenting income into items formally labelled as "indemnity", "occasional" or "retroactive" payments (the so-called *penduricalhos*, or perks), frequently observed in the payrolls of courts, tribunals and State careers.
+2. **Diversion of Earmarked Funds:** Application of resources legally earmarked — such as school-meal funds (PNAE), health funds (SUS) or basic-education funds (FUNDEB) — to the acquisition of goods or services entirely unrelated to the legal purpose of the budget line.
+3. **Fraud in Public Procurement and Administrative Contracts:** Overbilling through overpricing, simulated quotations, tender notices tailored to specific suppliers, improper splitting of expenses to waive competitive bidding, and cartel formation through shell companies or hidden economic groups.
+
+Overcoming this scenario does not depend only on more laws, but on translating existing norms into **continuous, deterministic and auditable computational control**, accessible both to oversight bodies and directly to civil society.
+
+## 2. Legal and Normative Foundations
+
+The feasibility and legitimacy of an automated, open system of public auditing are anchored directly in the Brazilian legal order:
+
+- **Federal Constitution of 1988 — Art. 37, *caput* and item XI:** Enshrines the principles of legality, impersonality, morality, publicity and efficiency, and sets the pay ceiling for public servants.
+- **Federal Constitution of 1988 — Art. 70 and Art. 74, § 2:** Establishes accounting, financial, budgetary, operational and patrimonial oversight as to legality, legitimacy and economicity, granting **any citizen**, political party, association or trade union standing to report irregularities or illegalities before the Court of Accounts.
+- **Law No. 14,133/2021 (New Public Procurement and Contracts Law):** Creates the National Public Procurement Portal (PNCP), imposes objective parameters for price research (Art. 23) and encourages governance, risk management and data-based preventive control (Art. 169).
+- **Law No. 12,527/2011 (Access to Information Law) and Complementary Law No. 131/2009:** Require real-time availability, in open and machine-readable format, of detailed information on budgetary and financial execution.
+- **Complementary Law No. 101/2000 (Fiscal Responsibility Law), Law No. 12,846/2013 (Anti-Corruption Law) and Law No. 8,429/1992 (Administrative Improbity Law):** Impose personnel-spending limits and fiscal balance, and typify procurement fraud, illicit enrichment and damage to the public treasury, defining the triggering facts that the software's reports seek to evidence.
+
+## 3. Hybrid Control Architecture (Neuro-Symbolic)
+
+Systems based exclusively on Large Language Models (LLMs) are inadequate for budget blocking or formal auditing due to their probabilistic nature and susceptibility to hallucinations. Conversely, purely static rule-based systems fail to detect sophisticated fraud that masks product descriptions or hides corporate ties. The proposed architecture adopts a **hybrid (neuro-symbolic) model in 4 layers**:
+
+### Layer 1: Ingestion, Extraction and Standardisation (Open ETL)
+
+Automated connectors perform continuous collection via APIs and auditable scrapers from official sources: PNCP, the Transparency Portal, SIAFI, SICONFI, Official Gazettes (Querido Diário / DOU), the CNJ Remuneration Panel, state electronic invoice databases (NF-e) and the Register of Partners and Administrators (QSA / Federal Revenue Service). An OCR and extraction pipeline converts scanned PDFs of tender notices, minutes and payslips into structured tables in Apache Parquet format.
+
+### Layer 2: Deterministic Normative Engine (Compliance as Code)
+
+Objective legal rules are encoded as verifiable predicates, with no statistical ambiguity: (a) the **Consolidated Ceiling Rule**, summing monthly, per individual taxpayer ID (CPF), all amounts paid by any body or supplementary payroll; (b) the **Budgetary Compatibility Lock**, cross-referencing the Funding Source / Programme with the NCM, CATMAT and CNAE codes of the acquired item; and (c) the **Splitting Rule**, aggregating bidding waivers within the same fiscal year and expense sub-element against the updated limits of Art. 75 of Law No. 14,133/2021.
+
+### Layer 3: Artificial Intelligence and Anti-Fraud Statistics Engine
+
+The probabilistic layer responsible for discovering non-trivial patterns, assigning risk scores and generating explainable evidence trails (XAI — Explainable AI), detailed in Section 4.
+
+### Layer 4: Immutability, Explainability and Action
+
+Each batch of collected data and each generated alert receives a cryptographic hash (SHA-256) chained in Merkle Trees, ensuring that any third-party auditor can prove the integrity of the original data and reproduce the exact calculation. In **Preventive Mode (Institutional/ERP)**, the engine acts before settlement by triggering an **automatic precautionary block** when a critical rule is violated, requiring a formal, digitally signed justification and validation by an independent internal control unit. In **Citizen Mode (Open-Source)**, the software runs locally, generates risk dashboards and compiles technical draft complaints / representations ready for filing with the Public Prosecution Service, the Federal Court of Accounts (TCU), State Courts of Accounts (TCEs) or the Office of the Comptroller General (CGU).
+
+## 4. Computational Methods for Anti-Fraud Control and Price Comparison
+
+### 4.1. Semantic Price Comparison and Overpricing Detection
+
+A recurring tactic to defeat price-comparison systems is to slightly alter the item description in the tender notice (for example, *"morning food set type A"* instead of *"whole powdered milk 400g"*), breaking exact-text searches. The proposed method operates in three steps:
+
+1. **Standardisation via Vector Embeddings:** A language model trained on administrative Portuguese converts the tendered item's description into a dense vector and maps it to the closest standardised code in the **CATMAT/CATSER** and **NCM** tables, automatically extracting unit of measure, volume/weight and technical specifications.
+2. **Regionalised Reference Basket:** Aggregates prices practised in the last 180 days in the Federal Government Price Panel, state NF-e invoices, the Health Price Bank (BPS), SINAPI (construction) and inflation indices (IPCA/INPC), adjusted by a logistical/regional factor and purchase scale.
+3. **Robust Z-Score Scoring:** Instead of mean and standard deviation (easily distorted by inflated fraudulent quotes), the deviation from the median (P̃_ref) is computed using the Median Absolute Deviation (MAD):
+
+```
+MAD = median(|P_i − P̃_ref|)
+Z_robust = 0.6745 × (P_contracted − P̃_ref) / MAD
+```
+
+If Z_robust > 2.5, a moderate overpricing alert is triggered for review. If Z_robust > 3.5, or if P_contracted exceeds the 95th percentile of the scale-adjusted regional market, a **Critical Alert / Precautionary Block** is triggered.
+
+### 4.2. Detection of Diversion of Purpose (Semantic Budget-Line Lock)
+
+To prevent school-meal, health or social-assistance resources from financing incompatible purchases, a double check is applied: (i) **Deterministic Verification**, in which each earmarked account holds an allowlist of compatible NCM chapters and CNAE codes — a purchase charged to PNAE whose invoiced item belongs to fuels, luxury furniture or electronics triggers an immediate block; and (ii) **Semantic Verification**, in which a supervised classifier estimates the adherence probability P(purpose | commitment text) when no detailed NCM is available on the portal.
+
+### 4.3. Constitutional Ceiling Auditing and Unmasking of "Perks"
+
+To neutralise manoeuvres that circumvent Art. 37, XI of the Constitution, the system consolidates, per CPF, base remuneration, commissioned functions, bonuses, per-diems, allowances and retroactive payments. Because legitimate indemnity payments are legally *occasional* and *compensatory*, the **Indemnity Denaturation Index (IDI)** is computed from temporal frequency (f_t), universality within the career (u_c) and proportion over the subsidy (r_s):
+
+```
+IDI = f_t × u_c × min(1, r_s / 0.20)
+```
+
+If an item labelled "indemnity" or "occasional" is paid in more than 9 of the last 12 months (f_t ≥ 0.75) to more than 80% of the members of a court (u_c ≥ 0.80), the system classifies the item as **disguised remuneration**, signalling a material violation of the constitutional ceiling and computing the exact accumulated excess.
+
+### 4.4. Graph Analysis for Cartels, Shell Companies and Conflicts of Interest
+
+The public database is modelled as a heterogeneous graph G = (V, E), where vertices V represent Bodies, Spending Officers, Companies (CNPJ), Partners (CPF), Addresses, Accountants and Tenders, and edges E represent contracts, bids, corporate ties and transfers. Community-detection algorithms and Graph Neural Networks (GNNs) identify:
+
+- **Cover Bidding and Rotation in Auctions:** Companies with common partners, the same physical address, the same accountant, or bids submitted within millisecond windows alternating victories among themselves.
+- **Shell Companies:** A company ID (CNPJ) opened less than 90 days before the tender notice, share capital incompatible with the contract value, zero registered employees (RAIS/CAGED), or an economic-activity code (CNAE) changed on the eve of the tender.
+- **Nepotism and Conflicts of Interest:** Minimum graph distance (1 or 2 hops) between the spending officer or auctioneer and the winning company's ownership structure.
+
+### 4.5. Statistical Forensic Analysis and Tender-Notice Review by LLMs
+
+**Benford's Law** is applied to large volumes of invoices, construction measurements and instalment payments to detect invented or manipulated values below approval thresholds. In parallel, a **Restrictive-Clause Auditor** based on LLMs with normative retrieval (TCU case law and Law No. 14,133/2021) reads newly published tender notices and flags steering requirements before proposals are opened.
+
+### Summary Table of Fraud Vectors and Control Mechanisms
+
+| Irregularity Vector | Main Detection Method | Public Data Sources | Preventive Action (Integrated) | Citizen Action (Open-Source) |
+|---|---|---|---|---|
+| **Ceiling Breach / Perks** | Consolidation per CPF + Indemnity Denaturation Index (IDI) | Court portals, CNJ, Transparency Portal | Payroll lock above the ceiling without a valid court decision | Public report of excesses and representation to the CNJ/Public Prosecution |
+| **Diversion of Purpose (e.g. School Meals)** | Deterministic Budget-Line × NCM/CNAE matrix + NLP classifier | SIAFI, SICONFI, NF-e, PNCP, Municipal Portals | Automatic block of commitment/settlement | Maximum-severity alert with dossier for the State Court of Accounts/Federal Prosecution |
+| **Overpricing / Overbilling** | CATMAT embeddings + Robust Z-Score (regional Median/MAD) | PNCP, Price Panel, BPS, SINAPI, NF-e | Precautionary retention pending an economicity justification | Reproducible market comparison and tender challenge |
+| **Cartel / Shell Company** | Heterogeneous graphs (QSA, addresses, bids) + GNNs | Federal Revenue (QSA), PNCP, Auction Minutes, CAGED | Prior impediment flag to the auctioneer | Visual map of the corporate network and report to CADE/Public Prosecution |
+| **Expense Splitting** | Deterministic accumulated aggregation per sub-element and management unit | Transparency Portals, PNCP | Block of a new waiver upon reaching the legal ceiling | Consolidated list of split waivers in the fiscal year |
+| **Steered Tender Notice** | LLM Auditor + RAG over TCU case law and Law 14,133/21 | Official Gazettes, PNCP | Mandatory review by the legal department | Automatic draft of a tender-challenge request |
+
+## 5. Architecture of the Open-Source Citizen Software
+
+To allow any citizen to audit public money and implement improvements without depending on costly cloud infrastructure, the software adopts four engineering pillars:
+
+1. **Local Execution on Ordinary Hardware (Local-First):** Use of an embedded analytical database (DuckDB over Apache Parquet files), making it possible to query millions of commitment lines in seconds on an ordinary laptop with 8 GB of RAM, combined with lightweight/quantised models (ONNX Runtime / llama.cpp) with no mandatory costs for paid APIs.
+2. **Community Plugin Architecture ("Rules as Code"):** Each new fraud hypothesis discovered by accountants, lawyers, journalists or programmers can be written as an isolated Python/SQL module and submitted via a *Pull Request* on GitHub, requiring legal grounding, unit tests and documentation of limitations.
+3. **Deterministic Reproducibility:** Every report includes the exact identifier of the code version, the parameters used and the SHA-256 hash of the official files downloaded, allowing independent verification by third parties.
+4. **LGPD Compliance and Ethics:** Strict processing of data of public interest (public agents, contracted legal entities, partners in public databases and budgetary amounts), masking sensitive data irrelevant to the audit.
+
+## 6. Limitations, Risks and Safeguards
+
+- **False Positives and Due Process:** A statistical anomaly is a **qualified indication**, never an automatic conviction. In preventive mode, the block is strictly *precautionary* in nature, requiring reasoned human review within a short deadline and preserving essential services such as hospital emergencies.
+- **Opacity at the Source (Dirty Data):** Because many bodies still publish scanned PDFs without any standard, the project includes a **Portal Opacity Index**, publicly exposing which entities fail to comply with the Access to Information Law.
+- **Risk of Algorithm Capture:** The free licence (AGPLv3), combined with public community audits and the absence of State control over the repository, prevents the code from being manipulated to "blind" alerts against specific groups.
+
+## 7. Final Considerations and Roadmap
+
+Continuous oversight by Artificial Intelligence shifts control of public spending from blind trust to **permanent mathematical verification**. By uniting deterministic legal rules, manipulation-resistant statistics and open execution in citizens' hands, the cost of defrauding the public treasury becomes prohibitive.
+
+- **Phase 1 (MVP):** Connectors for PNCP, the Federal Transparency Portal and QSA; deterministic splitting and simple overpricing engine via DuckDB.
+- **Phase 2 (Anti-Fraud Intelligence):** Semantic CATMAT/NCM standardisation by embeddings, regionalised Robust Z-Score and a local corporate-graph builder.
+- **Phase 3 (Constitutional Ceiling and Diversion of Purpose):** Collectors for court/state-entity payrolls, IDI computation and the compatibility matrix for earmarked funds (PNAE/FUNDEB/SUS).
+- **Phase 4 (Civic Action):** A friendly local web interface for non-technical citizens and an automated generator of technical dossiers and draft representations to oversight bodies.
+
+---
+
+# Part II — Manifesto
+
+The VIGIA-AI Manifesto is published separately in [MANIFESTO.md](../MANIFESTO.md) (also in [Portuguese](../MANIFESTO.pt-BR.md) and [Spanish](../MANIFESTO.es.md)) and reproduced at the end of the website pages in all three languages.

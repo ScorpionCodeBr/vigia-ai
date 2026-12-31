@@ -1,0 +1,135 @@
+# VIGIA-AI — Artículo Técnico-Jurídico
+
+## Arquitectura Abierta de Fiscalización Presupuestaria Continua mediante Inteligencia Artificial
+
+### Control Preventivo, Detección Antifraude y Auditoría Ciudadana Distribuida
+
+**Resumen:** La fiscalización tradicional del gasto público opera predominantemente de forma muestral, manual y posterior al daño (*ex post*), generando una asimetría informacional que favorece desviaciones de finalidad, sobreprecios en licitaciones y burlas al techo constitucional remuneratorio. Este artículo propone una arquitectura computacional híbrida y de código abierto — denominada **VIGIA-AI** (*Verificação Inteligente de Gastos e Integridade Administrativa* — Verificación Inteligente de Gastos e Integridad Administrativa) — que combina reglas deterministas derivadas directamente de la legislación (*Compliance as Code*) con modelos de Inteligencia Artificial, estadística robusta y análisis de grafos. El sistema está diseñado en dos modos operativos: (i) **modo preventivo integrado**, capaz de bloquear compromisos y compras irregulares en tiempo real antes de la liquidación; y (ii) **modo ciudadano distribuido**, estructurado como software libre ejecutable en computadoras domésticas para que cualquier ciudadano audite bases públicas, valide evidencias matemáticamente reproducibles y contribuya con nuevos módulos de detección vía GitHub.
+
+**Palabras clave:** Auditoría Continua; Inteligencia Artificial; Control Social; Derecho Administrativo; Antifraude; Licitaciones Públicas; Transparencia Computacional.
+
+## 1. Introducción y Delimitación del Problema
+
+El control de los recursos públicos enfrenta un cuello de botella estructural de escala. Tribunales de Cuentas, Ministerios Públicos y Contralorías lidian diariamente con millones de compromisos, facturas, nóminas y procesos licitatorios distribuidos entre la Unión, los Estados, los Municipios y los Poderes autónomos. Como la capacidad humana de auditoría es finita, la fiscalización ocurre mayoritariamente por muestreo o tras denuncias — casi siempre cuando el erario ya sufrió un perjuicio de difícil reversión.
+
+Esa limitación operativa permite la persistencia de tres patologías centrales en la Administración Pública:
+
+1. **Burla al Techo Constitucional (Art. 37, XI, Constitución Federal de 1988):** Pago de remuneraciones muy por encima del límite constitucional mediante la fragmentación de ingresos en partidas formalmente rotuladas como "indemnizatorias", "eventuales" o "retroactivas" (los llamados *penduricalhos*, o complementos abusivos), frecuentemente observadas en nóminas de tribunales, juzgados y carreras de Estado.
+2. **Desviación de Finalidad en Partidas Vinculadas:** Aplicación de recursos marcados por ley — como dotaciones de la merienda escolar (PNAE), salud (SUS) o educación básica (FUNDEB) — en la adquisición de bienes o servicios totalmente ajenos a la finalidad legal de la partida.
+3. **Fraudes en Licitaciones y Contratos Administrativos:** Sobrefacturación por sobreprecio, cotizaciones simuladas, pliegos dirigidos a proveedores específicos, fraccionamiento indebido de gastos para dispensar la licitación y formación de carteles por medio de empresas fantasma o grupos económicos ocultos.
+
+La superación de este escenario no depende solo de más leyes, sino de la traducción de las normas existentes en **control computacional continuo, determinista y auditable**, accesible tanto a los órganos de control como directamente a la sociedad civil.
+
+## 2. Fundamentación Jurídica y Normativa
+
+La viabilidad y la legitimidad de un sistema automatizado y abierto de auditoría pública se anclan directamente en el ordenamiento jurídico brasileño:
+
+- **Constitución Federal de 1988 — Art. 37, *caput* e inciso XI:** Consagra los principios de legalidad, impersonalidad, moralidad, publicidad y eficiencia, y fija el techo remuneratorio de los funcionarios públicos.
+- **Constitución Federal de 1988 — Art. 70 y Art. 74, § 2º:** Establece la fiscalización contable, financiera, presupuestaria, operativa y patrimonial en cuanto a legalidad, legitimidad y economicidad, confiriendo a **cualquier ciudadano**, partido político, asociación o sindicato legitimidad para denunciar irregularidades o ilegalidades ante el Tribunal de Cuentas.
+- **Ley nº 14.133/2021 (Nueva Ley de Licitaciones y Contratos):** Instituye el Portal Nacional de Contrataciones Públicas (PNCP), impone parámetros objetivos para la investigación de precios (Art. 23) y estimula la gobernanza, la gestión de riesgos y el control preventivo basado en datos (Art. 169).
+- **Ley nº 12.527/2011 (Ley de Acceso a la Información) y Ley Complementaria nº 131/2009:** Determinan la disponibilidad en tiempo real, en formato abierto y legible por máquina, de información detallada sobre la ejecución presupuestaria y financiera.
+- **Ley Complementaria nº 101/2000 (Ley de Responsabilidad Fiscal), Ley nº 12.846/2013 (Anticorrupción) y Ley nº 8.429/1992 (Improbidad):** Imponen límites de gasto de personal y equilibrio fiscal, y tipifican fraudes a licitaciones, enriquecimiento ilícito y lesión al erario, definiendo los hechos generadores que los informes del software buscan evidenciar.
+
+## 3. Arquitectura Híbrida de Control (Neurosimbólica)
+
+Los sistemas basados exclusivamente en Grandes Modelos de Lenguaje (LLM) son inadecuados para el bloqueo presupuestario o la auditoría formal debido a su naturaleza probabilística y su susceptibilidad a las alucinaciones. Por otro lado, los sistemas puramente basados en reglas estáticas fallan en detectar fraudes sofisticadas que enmascaran descripciones de productos u ocultan vínculos societarios. La arquitectura propuesta adopta un modelo **híbrido (neurosimbólico) en 4 capas**:
+
+### Capa 1: Ingestión, Extracción y Estandarización (ETL Abierto)
+
+Conectores automatizados realizan recolección continua vía API y colectores auditables de fuentes oficiales: PNCP, Portal de la Transparencia, SIAFI, SICONFI, Diarios Oficiales (Querido Diário / DOU), Panel de Remuneración del CNJ, bases de facturas electrónicas (NF-e estatales) y Cuadro de Socios y Administradores (QSA / Hacienda Federal). Una canalización de OCR y extractores convierte PDF escaneados de pliegos, actas y recibos de sueldo en tablas estructuradas en formato Apache Parquet.
+
+### Capa 2: Motor Normativo Determinista (Compliance as Code)
+
+Reglas jurídicas objetivas se codifican como predicados verificables, sin ambigüedad estadística: (a) **Regla del Techo Consolidado**, sumando mensualmente por CPF todas las partidas pagadas en cualquier órgano o nómina suplementaria; (b) **Traba de Compatibilidad Presupuestaria**, cruzando Fuente de Recurso / Programa con el código NCM, CATMAT y CNAE del artículo adquirido; y (c) **Regla de Fraccionamiento**, agregando dispensas de licitación en el mismo ejercicio financiero y subelemento de gasto frente a los límites actualizados del Art. 75 de la Ley nº 14.133/2021.
+
+### Capa 3: Motor de Inteligencia Artificial y Estadística Antifraude
+
+Capa probabilística responsable de descubrir patrones no triviales, asignar puntuaciones de riesgo (*Risk Scores*) y generar rastros de evidencia explicables (XAI — *Explainable AI*), detallada en la Sección 4.
+
+### Capa 4: Inmutabilidad, Explicabilidad y Acción
+
+Cada lote de datos recolectados y cada alerta generada reciben un *hash* criptográfico (SHA-256) encadenado en *Merkle Trees*, garantizando que cualquier auditor tercero pueda comprobar la integridad de los datos originales y reproducir el cálculo exacto. En el **Modo Preventivo (Institucional/ERP)**, el motor actúa antes de la liquidación activando un **bloqueo cautelar automático** cuando se viola una regla crítica, exigiendo justificación formal firmada digitalmente y validación por un control interno independiente. En el **Modo Ciudadano (Open-Source)**, el software se ejecuta localmente, genera paneles de riesgo y compila borradores técnicos de Noticia de Hecho / Representación listos para su protocolo en el Ministerio Público, TCU, Tribunales de Cuentas estatales o CGU.
+
+## 4. Métodos Computacionales de Control Antifraude y Comparación de Precios
+
+### 4.1. Comparación Semántica de Precios y Detección de Sobreprecio
+
+Una táctica recurrente para burlar los sistemas de comparación de precios es alterar ligeramente la descripción del artículo en el pliego (por ejemplo, *"conjunto alimentario matinal tipo A"* en vez de *"leche en polvo integral 400g"*), rompiendo las búsquedas por texto exacto. El método propuesto opera en tres etapas:
+
+1. **Estandarización mediante Embeddings Vectoriales:** Un modelo de lenguaje entrenado en portugués administrativo convierte la descripción del artículo licitado en un vector denso y lo mapea al código estandarizado más cercano en las tablas **CATMAT/CATSER** y **NCM**, extrayendo automáticamente unidad de medida, volumen/peso y especificaciones técnicas.
+2. **Cesta de Referencia Regionalizada:** Agrega precios practicados en los últimos 180 días en el Panel de Precios del Gobierno Federal, NF-e estatales, Banco de Precios en Salud (BPS), SINAPI (obras) e índices de inflación (IPCA/INPC), ajustados por factor logístico/regional y escala de compra.
+3. **Puntuación por Z-Score Robusto:** En vez de usar media y desviación estándar (fácilmente distorsionadas por presupuestos fraudulentos inflados), se calcula la desviación respecto de la mediana (P̃_ref) utilizando la Desviación Absoluta Mediana (MAD):
+
+```
+MAD = mediana(|P_i − P̃_ref|)
+Z_robusto = 0,6745 × (P_contratado − P̃_ref) / MAD
+```
+
+Si Z_robusto > 2,5, se dispara una alerta de sobreprecio moderado para revisión. Si Z_robusto > 3,5 o si P_contratado supera el percentil 95 del mercado regional ajustado por escala, se activa una **Alerta Crítica / Bloqueo Cautelar**.
+
+### 4.2. Detección de Desviación de Finalidad (Traba Semántica de Partidas)
+
+Para impedir que recursos de la merienda escolar, la salud o la asistencia social financien compras incompatibles, se aplica una doble verificación: (i) **Verificación Determinista**, en la cual cada cuenta vinculada posee una lista blanca (*allowlist*) de capítulos NCM y códigos CNAE compatibles — una compra vinculada al PNAE cuyo artículo facturado pertenezca a combustibles, muebles de lujo o electrónicos dispara un bloqueo inmediato; y (ii) **Verificación Semántica**, en la cual un clasificador supervisado estima la probabilidad de adherencia P(finalidad | texto del compromiso) cuando no hay NCM detallado en el portal.
+
+### 4.3. Auditoría del Techo Constitucional y Desenmascaramiento de "Complementos Abusivos"
+
+Para neutralizar maniobras que burlan el Art. 37, XI de la Constitución, el sistema consolida remuneración base, funciones comisionadas, gratificaciones, dietas, ayudas y pagos retroactivos por CPF. Como las partidas indemnizatorias legítimas son jurídicamente *eventuales* y *compensatorias*, se calcula el **Índice de Desnaturalización Indemnizatoria (IDI)** a partir de la frecuencia temporal (f_t), la universalidad en la carrera (u_c) y la proporción sobre el subsidio (r_s):
+
+```
+IDI = f_t × u_c × min(1, r_s / 0,20)
+```
+
+Si una partida rotulada como "indemnizatoria" o "eventual" se paga en más de 9 de los últimos 12 meses (f_t ≥ 0,75) a más del 80% de los miembros de un tribunal (u_c ≥ 0,80), el sistema clasifica la partida como **remuneración disfrazada**, señalando una violación material del techo constitucional y calculando el excedente exacto acumulado.
+
+### 4.4. Análisis de Grafos para Carteles, Empresas Fantasma y Conflicto de Intereses
+
+La base pública se modela como un grafo heterogéneo G = (V, E), donde los vértices V representan Órganos, Ordenadores de Gasto, Empresas (CNPJ), Socios (CPF), Direcciones, Contadores y Licitaciones, y las aristas E representan contratos, ofertas, vínculos societarios y transferencias. Algoritmos de detección de comunidades y *Graph Neural Networks* (GNN) identifican:
+
+- **Coberturas y Rotación en Subastas:** Empresas con socios en común, misma dirección física, mismo contador u ofertas enviadas en ventanas de milisegundos alternando victorias entre sí.
+- **Empresas Fantasma (Shell Companies):** CNPJ abierto hace menos de 90 días antes del pliego, capital social incompatible con el valor del contrato, cero empleados registrados (RAIS/CAGED) o CNAE recién alterado en vísperas de la licitación.
+- **Nepotismo y Conflicto de Intereses:** Distancia mínima en el grafo (1 o 2 saltos) entre el ordenador de gasto o subastador y el cuadro societario de la empresa vencedora.
+
+### 4.5. Análisis Forense Estadístico y Revisión de Pliegos por LLM
+
+La **Ley de Benford** se aplica sobre grandes volúmenes de facturas, mediciones de obras y pagos parcelados para detectar valores inventados o manipulados por debajo de límites de aprobación. En paralelo, un **Auditor de Cláusulas Restrictivas** basado en LLM con recuperación normativa (jurisprudencia del TCU y Ley nº 14.133/2021) lee pliegos recién publicados y señala exigencias direccionadoras antes de la apertura de las propuestas.
+
+### Cuadro-Resumen de los Vectores de Fraude y Mecanismos de Control
+
+| Vector de Irregularidad | Método Principal de Detección | Fuentes de Datos Públicas | Acción Preventiva (Integrado) | Acción Ciudadana (Open-Source) |
+|---|---|---|---|---|
+| **Superación del Techo / Complementos Abusivos** | Consolidación por CPF + Índice de Desnaturalización Indemnizatoria (IDI) | Portales de los Tribunales, CNJ, Portal de la Transparencia | Traba de nómina por encima del techo sin decisión judicial válida | Informe público de excedentes y representación ante el CNJ/Ministerio Público |
+| **Desviación de Finalidad (ej.: Merienda)** | Matriz determinista Partida × NCM/CNAE + Clasificador NLP | SIAFI, SICONFI, NF-e, PNCP, Portales Municipales | Bloqueo automático de compromiso/liquidación | Alerta de gravedad máxima con expediente para el Tribunal de Cuentas/Ministerio Público Federal |
+| **Sobreprecio / Sobrefacturación** | Embeddings CATMAT + Z-Score Robusto (Mediana/MAD regional) | PNCP, Panel de Precios, BPS, SINAPI, NF-e | Retención cautelar para justificación de economicidad | Comparativo de mercado reproducible e impugnación del pliego |
+| **Cartel / Empresa Fantasma** | Grafos heterogéneos (QSA, direcciones, ofertas) + GNN | Hacienda Federal (QSA), PNCP, Actas de Subasta, CAGED | Señalización de impedimento previo al subastador | Mapa visual de la red societaria y denuncia ante el CADE/Ministerio Público |
+| **Fraccionamiento de Gasto** | Agregación determinista acumulada por subelemento y unidad gestora | Portales de Transparencia, PNCP | Bloqueo de nueva dispensa al alcanzar el techo legal | Lista consolidada de dispensas fraccionadas en el ejercicio |
+| **Pliego Direccionado** | LLM Auditor + RAG sobre jurisprudencia del TCU y Ley 14.133/21 | Diarios Oficiales, PNCP | Revisión obligatoria por la asesoría jurídica | Borrador automático de solicitud de impugnación del pliego |
+
+## 5. Arquitectura del Software Ciudadano Open-Source
+
+Para permitir que cualquier ciudadano audite el dinero público e implemente mejoras sin depender de infraestructura costosa en la nube, el software adopta cuatro pilares de ingeniería:
+
+1. **Ejecución Local en Hardware Común (Local-First):** Uso de base analítica embebida (DuckDB sobre archivos Apache Parquet), permitiendo consultar millones de líneas de compromisos en segundos en una computadora portátil común con 8 GB de RAM, junto a modelos ligeros/cuantizados (ONNX Runtime / llama.cpp) sin costos obligatorios de API pagas.
+2. **Arquitectura de Plugins Comunitarios ("Reglas como Código"):** Cada nueva hipótesis de fraude descubierta por contadores, abogados, periodistas o programadores puede escribirse como módulo aislado en Python/SQL y enviarse vía *Pull Request* en GitHub, exigiendo fundamentación legal, pruebas unitarias y documentación de limitaciones.
+3. **Reproducibilidad Determinista:** Todo informe incluye el identificador exacto de la versión del código, los parámetros utilizados y el *hash* SHA-256 de los archivos oficiales descargados, permitiendo la verificación independiente por terceros.
+4. **Conformidad con la LGPD y Ética:** Procesamiento estricto de datos de interés público (agentes públicos, personas jurídicas contratadas, socios en bases públicas y valores presupuestarios), enmascarando datos sensibles irrelevantes para la auditoría.
+
+## 6. Limitaciones, Riesgos y Salvaguardas
+
+- **Falsos Positivos y Debido Proceso Legal:** Una anomalía estadística es un **indicio cualificado**, nunca una condena automática. En el modo preventivo, el bloqueo tiene naturaleza estrictamente *cautelar*, exigiendo revisión humana motivada en plazo corto y preservando servicios esenciales como emergencias hospitalarias.
+- **Opacidad en el Origen (Datos Sucios):** Como muchos órganos aún publican PDF escaneados sin patrón, el proyecto incluye un **Índice de Opacidad de Portales**, exponiendo públicamente qué entes incumplen la Ley de Acceso a la Información.
+- **Riesgo de Captura del Algoritmo:** La licencia libre (AGPLv3), sumada a auditorías comunitarias públicas y a la ausencia de control estatal sobre el repositorio, impide que el código sea manipulado para "cegar" alertas contra grupos específicos.
+
+## 7. Consideraciones Finales y Hoja de Ruta
+
+La fiscalización continua por Inteligencia Artificial desplaza el control del gasto público de la confianza ciega a la **verificación matemática permanente**. Al unir reglas jurídicas deterministas, estadística resistente a la manipulación y ejecución abierta en manos de los ciudadanos, el costo de defraudar al erario se vuelve prohibitivo.
+
+- **Fase 1 (MVP):** Conectores para PNCP, Portal de la Transparencia Federal y QSA; motor determinista de fraccionamiento y sobreprecio simple vía DuckDB.
+- **Fase 2 (Inteligencia Antifraude):** Estandarización semántica CATMAT/NCM por embeddings, Z-Score Robusto regionalizado y constructor local de grafos societarios.
+- **Fase 3 (Techo Constitucional y Desviación de Finalidad):** Colectores de nóminas de tribunales/entes estatales, cálculo del IDI y matriz de compatibilidad de partidas vinculadas (PNAE/FUNDEB/SUS).
+- **Fase 4 (Acción Cívica):** Interfaz web local amigable para ciudadanos no técnicos y generador automatizado de expedientes técnicos y borradores de representación ante los órganos de control.
+
+---
+
+# Parte II — Manifiesto
+
+El Manifiesto VIGIA-AI está publicado por separado en [MANIFESTO.es.md](../MANIFESTO.es.md) (también en [inglés](../MANIFESTO.md) y [portugués](../MANIFESTO.pt-BR.md)) y reproducido al final de las páginas del sitio en las tres lenguas.

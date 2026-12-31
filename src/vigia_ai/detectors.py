@@ -1,0 +1,248 @@
+"""Deterministic anti-fraud detectors (Paper sections 4.1-4.5).
+
+All functions are pure, deterministic and dependency-free (standard library
+only), so any third party can reproduce an alert bit-for-bit from the same
+input data and parameters.
+"""
+
+from __future__ import annotations
+
+import math
+import statistics
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+# ---------------------------------------------------------------------------
+# 4.3 Constitutional ceiling (Art. 37, XI, CF/88) and the IDI index
+# ---------------------------------------------------------------------------
+
+#: Default ceiling: monthly subsidy of a Brazilian Supreme Court (STF)
+#: minister, the constitutional pay ceiling reference (value in BRL, 2025).
+DEFAULT_TETO_BRL = 46366.19
+
+IDI_FT_THRESHOLD = 0.75  # paid in more than 9 of the last 12 months
+IDI_UC_THRESHOLD = 0.80  # paid to more than 80% of the career members
+
+
+@dataclass
+class TetoFinding:
+    cpf: str
+    period: str  # YYYY-MM
+    total: float
+    teto: float
+    excess: float
+
+
+def check_teto(records, teto=DEFAULT_TETO_BRL):
+    """Consolidate all payments per CPF per month and flag ceiling breaches.
+
+    records: iterable of dicts with keys ``cpf``, ``period`` (``YYYY-MM``)
+    and ``amount`` (float). Every parcel counts — base pay, commissioned
+    functions, bonuses, per-diems, allowances and retroactive payments —
+    regardless of the label attached to it.
+    """
+    totals = defaultdict(float)
+    for rec in records:
+        totals[(rec["cpf"], rec["period"])] += float(rec["amount"])
+    findings = []
+    for (cpf, period), total in sorted(totals.items()):
+        if total > teto:
+            findings.append(
+                TetoFinding(cpf=cpf, period=period, total=round(total, 2),
+                            teto=teto, excess=round(total - teto, 2))
+            )
+    return findings
+
+
+@dataclass
+class IdiFinding:
+    label: str
+    f_t: float
+    u_c: float
+    r_s: float
+    idi: float
+    disguised_remuneration: bool
+
+
+def compute_idi(label, months_paid, career_recipients, career_size,
+                mean_amount, subsidy):
+    """Índice de Desnaturação Indenizatória (IDI) — Paper section 4.3.
+
+    IDI = f_t * u_c * min(1, r_s / 0.20)
+
+    f_t: temporal frequency = months paid / 12
+    u_c: universality = recipients / career size
+    r_s: proportion over the subsidy = mean amount / subsidy
+
+    A label classified as indemnity/eventual is flagged as disguised
+    remuneration when f_t >= 0.75 and u_c >= 0.80.
+    """
+    if career_size <= 0:
+        raise ValueError("career_size must be positive")
+    if subsidy <= 0:
+        raise ValueError("subsidy must be positive")
+    if not 0 <= months_paid <= 12:
+        raise ValueError("months_paid must be between 0 and 12")
+    f_t = months_paid / 12.0
+    u_c = career_recipients / career_size
+    r_s = mean_amount / subsidy
+    idi = f_t * u_c * min(1.0, r_s / 0.20)
+    return IdiFinding(
+        label=label, f_t=round(f_t, 6), u_c=round(u_c, 6),
+        r_s=round(r_s, 6), idi=round(idi, 6),
+        disguised_remuneration=(f_t >= IDI_FT_THRESHOLD and u_c >= IDI_UC_THRESHOLD),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Fracionamento de despesa — Art. 75, Lei nº 14.133/2021
+# ---------------------------------------------------------------------------
+
+#: Direct-contracting (dispensa) limits of Art. 75, I and II, of Law
+#: 14.133/2021, as updated by Decreto nº 12.343/2024 (BRL).
+LIMIT_ART75 = {
+    "obras_engenharia": 125451.15,   # Art. 75, I  — works and engineering services
+    "compras_servicos": 62725.59,    # Art. 75, II — other services and purchases
+}
+
+
+@dataclass
+class FracionamentoFinding:
+    ug: str
+    subelemento: str
+    fiscal_year: int
+    category: str
+    count: int
+    total: float
+    limit: float
+    excess: float
+
+
+def check_fracionamento(records, limits=None):
+    """Aggregate dispensa purchases per management unit (UG), expense
+    sub-element and fiscal year; flag groups whose accumulated total exceeds
+    the Art. 75 limit — the signature of improper expense splitting.
+
+    records: dicts with keys ``ug``, ``subelemento``, ``fiscal_year``,
+    ``amount`` and ``category`` (``obras_engenharia`` or
+    ``compras_servicos``).
+    """
+    limits = limits or LIMIT_ART75
+    agg = {}
+    for rec in records:
+        key = (rec["ug"], rec["subelemento"], int(rec["fiscal_year"]),
+               rec["category"])
+        count, total = agg.get(key, (0, 0.0))
+        agg[key] = (count + 1, total + float(rec["amount"]))
+    findings = []
+    for (ug, sub, year, category), (count, total) in sorted(agg.items()):
+        limit = limits[category]
+        if total > limit:
+            findings.append(FracionamentoFinding(
+                ug=ug, subelemento=sub, fiscal_year=year, category=category,
+                count=count, total=round(total, 2), limit=limit,
+                excess=round(total - limit, 2)))
+    return findings
+
+
+# ---------------------------------------------------------------------------
+# 4.1 Robust Z-Score overprice detection (median / MAD)
+# ---------------------------------------------------------------------------
+
+Z_ALERT = 2.5     # moderate overprice alert
+Z_CRITICAL = 3.5  # critical alert / precautionary block
+
+
+@dataclass
+class SobreprecoFinding:
+    price: float
+    median: float
+    mad: float
+    z_robusto: float
+    level: str  # "ok" | "alert" | "critical"
+
+
+def robust_z(price, reference_prices):
+    """Z_robusto = 0.6745 * (P_contracted - median_ref) / MAD
+
+    MAD = median(|P_i - median_ref|). The median/MAD pair is used instead of
+    mean/standard deviation because both are resistant to inflated fraudulent
+    quotes. Edge case MAD == 0: z is 0 when price == median, +inf otherwise.
+    """
+    refs = [float(p) for p in reference_prices]
+    if not refs:
+        raise ValueError("reference_prices must not be empty")
+    median = statistics.median(refs)
+    mad = statistics.median([abs(p - median) for p in refs])
+    if mad == 0:
+        z = 0.0 if float(price) == median else math.inf
+    else:
+        z = 0.6745 * (float(price) - median) / mad
+    if z > Z_CRITICAL:
+        level = "critical"
+    elif z > Z_ALERT:
+        level = "alert"
+    else:
+        level = "ok"
+    return SobreprecoFinding(price=float(price), median=median, mad=mad,
+                             z_robusto=(z if math.isinf(z) else round(z, 6)),
+                             level=level)
+
+
+# ---------------------------------------------------------------------------
+# 4.5 Benford's Law first-digit forensic check
+# ---------------------------------------------------------------------------
+
+BENFORD_EXPECTED = {d: math.log10(1 + 1 / d) for d in range(1, 10)}
+
+
+@dataclass
+class BenfordFinding:
+    n: int
+    observed: dict = field(default_factory=dict)
+    expected: dict = field(default_factory=dict)
+    chi_square: float = 0.0
+    mad_conformity: float = 0.0
+    flag: bool = False
+
+
+def _first_digit(value):
+    v = abs(float(value))
+    if v == 0:
+        return None
+    while v >= 10:
+        v /= 10.0
+    while v < 1:
+        v *= 10.0
+    return int(v)
+
+
+def check_benford(values, chi2_critical=20.09, mad_critical=0.015):
+    """First-digit Benford analysis over a set of amounts.
+
+    Returns observed vs. expected proportions, the chi-square statistic
+    (df=8; 20.09 is the 0.01 critical value) and the mean absolute deviation
+    (MAD conformity; > 0.015 indicates non-conformity under Nigrini's
+    first-digit criteria). Empty input yields n=0 and no flag.
+    """
+    counts = defaultdict(int)
+    n = 0
+    for v in values:
+        d = _first_digit(v)
+        if d is not None:
+            counts[d] += 1
+            n += 1
+    if n == 0:
+        return BenfordFinding(n=0, expected=dict(BENFORD_EXPECTED))
+    observed = {d: counts.get(d, 0) / n for d in range(1, 10)}
+    chi2 = sum(
+        (counts.get(d, 0) - BENFORD_EXPECTED[d] * n) ** 2 / (BENFORD_EXPECTED[d] * n)
+        for d in range(1, 10)
+    )
+    mad_conf = sum(abs(observed[d] - BENFORD_EXPECTED[d]) for d in range(1, 10)) / 9.0
+    return BenfordFinding(
+        n=n, observed={str(d): round(observed[d], 6) for d in range(1, 10)},
+        expected={str(d): round(BENFORD_EXPECTED[d], 6) for d in range(1, 10)},
+        chi_square=round(chi2, 4), mad_conformity=round(mad_conf, 6),
+        flag=(chi2 > chi2_critical or mad_conf > mad_critical),
+    )
