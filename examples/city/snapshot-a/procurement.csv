@@ -1,0 +1,4 @@
+id,description,status,ug,subelemento,fiscal_year,amount,category,price,reference_prices
+P-001,"Contrato de fornecimento de merenda escolar - arroz tipo 1 (SINTETICO)",contrato,UG01,339030,2026,45000.00,compras_servicos,,
+P-002,"Edital de pregao para material de expediente - papel A4 (SINTETICO)",edital,UG01,339030,2026,8000.00,compras_servicos,,
+P-004,"Contrato de servico de limpeza predial (SINTETICO)",contrato,UG02,339039,2026,35000.00,compras_servicos,,

@@ -12,7 +12,12 @@ are **post-v1.0** work and are never counted in the v1.0 denominator.
 An alert is a qualified indication, never a conviction; nothing here claims
 that fraud has been *proven* in any real case. All bundled data is synthetic.
 
-## Denominator: 21 sub-milestones
+## Denominator: 22 sub-milestones
+
+> **Expansion note (2026-12-31):** the ruler originally had 21 sub-milestones
+> and stood at 15/21 = 71%. On the project owner's order, a new named section
+> (F, below) was added, expanding the denominator to 22. The old denominator
+> is recorded here, not rewritten: progress after F1 is **16/22 = 73%**.
 
 ### A. Paper, manifesto and site (5)
 - [x] A1 — Technical-legal paper in Portuguese (canonical source)
@@ -46,10 +51,14 @@ that fraud has been *proven* in any real case. All bundled data is synthetic.
 - [ ] E2 — Portal Opacity Index over synthetic portal snapshots
 - [ ] E3 — Local web UI + dossier/draft-representation generator from detector reports
 
-**Progress on this ruler: 15 / 21 sub-milestones = 71% of v1.0.**
+### F. Municipal scaling — One-City Mirror (1, added 2026-12-31)
+- [x] F1 — One-City Mirror Kit (Paper §5.5): forkable kit mirroring ONE municipality end-to-end (official gazette + PNCP procurement + council spending) from a JSON city config; snapshot ingestion with SHA-256 per file and per record; existing detectors over mirrored procurement; weekly diff ("what changed this week") as Markdown + JSON; trilingual recipe in `city-kit/` with a GitHub Actions weekly-workflow example; synthetic example city with two snapshots one week apart
+
+**Progress on this ruler: 16 / 22 sub-milestones = 73% of v1.0.**
+(Before the 2026-12-31 expansion: 15 / 21 = 71%.)
 
 ## Versioning
 
 Semantic versioning. The package starts at 0.1.0 (Phase 1 detector slice).
-Version 1.0.0 is declared only when all 21 sub-milestones above are complete
+Version 1.0.0 is declared only when all 22 sub-milestones above are complete
 and tested — never by calendar.

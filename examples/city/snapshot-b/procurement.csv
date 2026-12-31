@@ -1,0 +1,5 @@
+id,description,status,ug,subelemento,fiscal_year,amount,category,price,reference_prices
+P-001,"Contrato de fornecimento de merenda escolar - arroz tipo 1 (SINTETICO)",contrato,UG01,339030,2026,52000.00,compras_servicos,,
+P-003,"Edital: computador desktop, somente marca Dell, 16GB RAM (SINTETICO)",edital,UG01,449052,2026,48000.00,compras_servicos,190.00,"100.00;102.00;98.00;101.00;99.00;100.00;103.00;97.00"
+P-004,"Contrato de servico de limpeza predial (SINTETICO)",contrato,UG02,339039,2026,35000.00,compras_servicos,,
+P-005,"Dispensa para servico de manutencao predial (SINTETICO)",dispensa,UG02,339039,2026,32000.00,compras_servicos,,

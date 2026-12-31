@@ -66,6 +66,16 @@ Todos los datos en `examples/` son **sintéticos** y están rotulados como tales
 pip install pytest && python3 -m pytest tests/ -q
 ```
 
+## Espejo de Una Ciudad (Artículo §5.5)
+
+Los proyectos nacionales declaran que no escalan a los municipios por falta de estandarización de los datos — por eso VIGIA-AI escala **una ciudad a la vez**. El kit bifurcable en [`city-kit/`](city-kit/README.es.md) espeja un municipio de punta a punta (Diario Oficial, licitaciones del PNCP, gastos del Concejo) y produce el diff semanal **"qué cambió esta semana"**, con los detectores corriendo sobre las licitaciones espejadas:
+
+```bash
+vigia-ai city-mirror --config examples/city/city.config.json \
+  --snapshot-a examples/city/snapshot-a --snapshot-b examples/city/snapshot-b \
+  --markdown semanal.md --lang es
+```
+
 ## Hoja de ruta
 
 - **Fase 1 (MVP):** Conectores para PNCP, Portal de la Transparencia Federal y QSA; motor determinista de fraccionamiento y sobreprecio. *(Porción del motor de detectores entregada en este repositorio.)*

@@ -12,6 +12,11 @@ CSV schemas (one file per detector):
   sobrepreco:    price,reference_prices   (reference_prices separated by ';')
   benford:       amount
   edital:        item,description   (brand-restriction checker, Paper 4.6)
+
+Subcommand ``city-mirror`` (Paper 5.5, One-City Mirror Kit):
+
+  vigia-ai city-mirror --config city.json --snapshot-a DIR_A --snapshot-b DIR_B \
+      [-o report.json] [--markdown weekly.md] [--lang pt|en|es]
 """
 
 from __future__ import annotations
@@ -97,7 +102,47 @@ def run(detector, path, teto=DEFAULT_TETO_BRL):
     }
 
 
+def run_city_mirror(config_path, before_dir, after_dir, lang="pt"):
+    """Weekly One-City Mirror diff (Paper 5.5): returns (json_report, markdown)."""
+    from .city_mirror import load_config, render_markdown, weekly_report
+    config = load_config(config_path)
+    report = weekly_report(config, before_dir, after_dir)
+    return report, render_markdown(report, lang=lang)
+
+
+def _main_city_mirror(argv):
+    parser = argparse.ArgumentParser(
+        prog="vigia-ai city-mirror",
+        description="One-City Mirror Kit: weekly diff of one municipality "
+                    "(gazette + PNCP procurement + council spending).")
+    parser.add_argument("--config", required=True, help="city configuration JSON")
+    parser.add_argument("--snapshot-a", "--before", dest="before", required=True,
+                        help="older snapshot directory (gazette/procurement/council files)")
+    parser.add_argument("--snapshot-b", "--after", dest="after", required=True,
+                        help="newer snapshot directory")
+    parser.add_argument("--lang", default="pt", choices=["pt", "en", "es"],
+                        help="language of the Markdown weekly page")
+    parser.add_argument("-o", "--output", help="write the JSON report to this file")
+    parser.add_argument("--markdown", help="write the Markdown weekly page to this file")
+    args = parser.parse_args(argv)
+    report, markdown = run_city_mirror(args.config, args.before, args.after,
+                                       lang=args.lang)
+    text = json.dumps(report, indent=2, ensure_ascii=False)
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as fh:
+            fh.write(text + "\n")
+    else:
+        print(text)
+    if args.markdown:
+        with open(args.markdown, "w", encoding="utf-8") as fh:
+            fh.write(markdown)
+    return 0
+
+
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "city-mirror":
+        return _main_city_mirror(argv[1:])
     parser = argparse.ArgumentParser(
         prog="vigia-ai",
         description="Deterministic public-budget auditing detectors (VIGIA-AI).")

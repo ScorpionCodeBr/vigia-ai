@@ -1,0 +1,57 @@
+# One-City Mirror — weekly diff workflow (EXAMPLE for forks)
+#
+# Copy this file to .github/workflows/weekly-city-mirror.yml in YOUR fork.
+# It compares the two most recent snapshot directories under snapshots/
+# (named by date, e.g. snapshots/2026-01-05/ and snapshots/2026-01-12/),
+# runs the deterministic VIGIA-AI city-mirror diff, and commits the
+# weekly page + JSON report back to the repository. All heavy lifting is
+# deterministic and runs here in GitHub Actions — no server, no cost.
+#
+# Expected layout in your fork:
+#   city.config.json
+#   snapshots/<YYYY-MM-DD>/gazette.json|csv
+#   snapshots/<YYYY-MM-DD>/procurement.json|csv
+#   snapshots/<YYYY-MM-DD>/council.json|csv
+#   reports/            (created by this workflow)
+
+name: Weekly City Mirror
+
+on:
+  schedule:
+    - cron: "0 12 * * 1"  # Mondays, 12:00 UTC — adjust to your city
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  weekly-diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pick the two most recent snapshots
+        id: snaps
+        run: |
+          BEFORE=$(ls -d snapshots/*/ | sort | tail -2 | head -1)
+          AFTER=$(ls -d snapshots/*/ | sort | tail -1)
+          echo "before=$BEFORE" >> "$GITHUB_OUTPUT"
+          echo "after=$AFTER" >> "$GITHUB_OUTPUT"
+      - name: Run the weekly diff
+        run: |
+          mkdir -p reports
+          DATE=$(basename "${{ steps.snaps.outputs.after }}")
+          PYTHONPATH=src python -m vigia_ai city-mirror \
+            --config city.config.json \
+            --snapshot-a "${{ steps.snaps.outputs.before }}" \
+            --snapshot-b "${{ steps.snaps.outputs.after }}" \
+            -o "reports/$DATE.json" --markdown "reports/$DATE.md"
+      - name: Commit the weekly report
+        run: |
+          git config user.name "city-mirror-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add reports/
+          git diff --cached --quiet || git commit -m "Weekly city mirror report"
+          git push

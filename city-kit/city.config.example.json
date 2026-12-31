@@ -1,0 +1,1 @@
+{"ibge_code":"0000000","name":"Nome da Sua Cidade","sources":{"council":{"format":"csv","url":"https://substituir-pelo-portal-da-camara-da-sua-cidade"},"gazette":{"format":"json","url":"https://substituir-pelo-diario-oficial-da-sua-cidade"},"procurement":{"format":"csv","url":"https://pncp.gov.br/app/editais — export filtered by your city"}},"uf":"UF"}

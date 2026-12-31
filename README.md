@@ -66,6 +66,16 @@ All data under `examples/` is **synthetic** and labelled as such. Tests:
 pip install pytest && python3 -m pytest tests/ -q
 ```
 
+## One-City Mirror Kit (Paper §5.5)
+
+National projects declare they cannot scale to municipalities for lack of data standardisation — so VIGIA-AI scales **one city at a time**. The forkable kit in [`city-kit/`](city-kit/README.md) mirrors one municipality end-to-end (official gazette, PNCP procurement, council spending) and produces the weekly **"what changed this week"** diff, with the detectors running over the mirrored procurement data:
+
+```bash
+vigia-ai city-mirror --config examples/city/city.config.json \
+  --snapshot-a examples/city/snapshot-a --snapshot-b examples/city/snapshot-b \
+  --markdown weekly.md --lang en
+```
+
 ## Roadmap
 
 - **Phase 1 (MVP):** PNCP / Federal Transparency Portal / QSA connectors; deterministic splitting and overpricing engine. *(Detector engine slice delivered in this repository.)*
