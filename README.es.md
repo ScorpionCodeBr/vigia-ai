@@ -54,6 +54,7 @@ vigia-ai teto          examples/teto.csv
 vigia-ai idi           examples/idi.csv
 vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
+vigia-ai regional      examples/sobrepreco_regional.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # o, sin instalar:
@@ -75,6 +76,10 @@ vigia-ai city-mirror --config examples/city/city.config.json \
   --snapshot-a examples/city/snapshot-a --snapshot-b examples/city/snapshot-b \
   --markdown semanal.md --lang es
 ```
+
+## Cesta regionalizada (Artículo §5.6)
+
+Una cesta nacional única yerra en ambos sentidos: condena precios justos en el Norte (flete) y esconde sobreprecios en el Sudeste. El detector `regional` calcula el Z-Score Robusto contra la cesta **de la propia macrorregión** del ítem (N/NE/CO/SE/S), publica el puntaje nacional al lado y solo usa la cesta regional con un mínimo de 3 cotizaciones — por debajo de eso, recae en la nacional y registra `national_fallback`. La cesta incluida es **sintética** (datos de demostración).
 
 ## Hoja de ruta
 

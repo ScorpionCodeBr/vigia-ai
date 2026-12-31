@@ -12,6 +12,9 @@ CSV schemas (one file per detector):
   sobrepreco:    price,reference_prices   (reference_prices separated by ';')
   benford:       amount
   edital:        item,description   (brand-restriction checker, Paper 4.6)
+  regional:      item,region,price  (regionalised Robust Z-Score, Paper 5.6;
+                                     region = N|NE|CO|SE|S, bundled synthetic
+                                     regional basket)
 
 Subcommand ``city-mirror`` (Paper 5.5, One-City Mirror Kit):
 
@@ -32,11 +35,13 @@ from . import __version__
 from .detectors import (
     DEFAULT_TETO_BRL,
     LIMIT_ART75,
+    REGIONAL_MIN_SAMPLES,
     check_benford,
     check_fracionamento,
     check_brand_restriction,
     check_teto,
     compute_idi,
+    regional_robust_z,
     robust_z,
 )
 
@@ -83,6 +88,12 @@ def run(detector, path, teto=DEFAULT_TETO_BRL):
     elif detector == "edital":
         findings = [asdict(check_brand_restriction(r["description"])) for r in rows]
         params = {"rule": "brand + exclusivity marker + no equivalence clause"}
+    elif detector == "regional":
+        findings = [asdict(regional_robust_z(float(r["price"]), r["item"], r["region"]))
+                    for r in rows]
+        params = {"z_alert": 2.5, "z_critical": 3.5,
+                  "min_regional_samples": REGIONAL_MIN_SAMPLES,
+                  "basket": "bundled SYNTHETIC regional basket (demonstration data)"}
     elif detector == "benford":
         values = [float(r["amount"]) for r in rows]
         findings = [asdict(check_benford(values))]
@@ -147,7 +158,7 @@ def main(argv=None):
         prog="vigia-ai",
         description="Deterministic public-budget auditing detectors (VIGIA-AI).")
     parser.add_argument("detector",
-                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital"])
+                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional"])
     parser.add_argument("csv", help="input CSV file (see module docstring for schemas)")
     parser.add_argument("--teto", type=float, default=DEFAULT_TETO_BRL,
                         help="constitutional ceiling in BRL (teto detector only)")

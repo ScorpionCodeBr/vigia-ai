@@ -10,6 +10,7 @@ body, company or payment.
 | `idi.csv` | `idi` | label,months_paid,career_recipients,career_size,mean_amount,subsidy |
 | `fracionamento.csv` | `fracionamento` | ug,subelemento,fiscal_year,amount,category |
 | `sobrepreco.csv` | `sobrepreco` | price,reference_prices (`;`-separated) |
+| `sobrepreco_regional.csv` | `regional` | item,region,price — regionalised Robust Z-Score (Paper §5.6) against the bundled **synthetic** regional basket |
 | `benford.csv` | `benford` | amount |
 | `edital.csv` | `edital` | item,description |
 | `city/` | `city-mirror` | One-City Mirror Kit example: `city.config.json` for a **synthetic, fictitious** city plus two snapshots one week apart (`snapshot-a/`, `snapshot-b/`), each with `gazette.json`, `procurement.csv` and `council.csv` — run `vigia-ai city-mirror --config examples/city/city.config.json --snapshot-a examples/city/snapshot-a --snapshot-b examples/city/snapshot-b` |

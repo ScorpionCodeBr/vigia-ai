@@ -278,6 +278,160 @@ EQUIVALENCE_MARKERS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# D2 — Regionalised reference basket + regionalised Robust Z-Score
+# ---------------------------------------------------------------------------
+
+#: Brazilian macro-regions (IBGE codes used across public price panels).
+MACRO_REGIONS = {
+    "N": "Norte",
+    "NE": "Nordeste",
+    "CO": "Centro-Oeste",
+    "SE": "Sudeste",
+    "S": "Sul",
+}
+
+#: Minimum number of regional quotes before a regional basket is trusted on
+#: its own; below this the check falls back to the pooled national basket and
+#: says so in the finding (``basis == "national_fallback"``).
+REGIONAL_MIN_SAMPLES = 3
+
+#: Bundled SYNTHETIC regional reference basket: item -> region -> quote list.
+#: These prices are fictitious demonstration data, not real market data; a
+#: deployment replaces them with quotes collected from public price panels
+#: (e.g. PNCP / Painel de Preços) grouped by the supplier's macro-region.
+#: The North prices are deliberately higher (freight), which is exactly the
+#: effect a single national basket would misread as overpricing.
+SYNTHETIC_REGIONAL_BASKET = {
+    "arroz_tipo1_5kg": {
+        "N": [32.0, 33.0, 34.0, 35.0, 36.0],
+        "NE": [27.0, 28.0, 29.0, 30.0, 31.0],
+        "CO": [26.0, 27.0, 28.0, 29.0, 30.0],
+        "SE": [25.0, 26.0, 27.0, 28.0, 29.0],
+        "S": [24.0, 25.0, 26.0, 27.0, 28.0],
+    },
+    "notebook_educacional": {
+        "N": [2500.0, 2600.0, 2700.0, 2800.0, 2900.0],
+        "NE": [2250.0, 2350.0, 2450.0, 2550.0, 2650.0],
+        "CO": [2150.0, 2250.0, 2350.0, 2450.0, 2550.0],
+        "SE": [2100.0, 2200.0, 2300.0, 2400.0, 2500.0],
+        "S": [2050.0, 2150.0, 2250.0, 2350.0, 2450.0],
+    },
+    "diesel_s10_litro": {
+        "N": [6.90, 7.00, 7.10, 7.20, 7.30],
+        "NE": [6.40, 6.50, 6.60, 6.70, 6.80],
+        "CO": [6.30, 6.40, 6.50, 6.60, 6.70],
+        "SE": [6.10, 6.20, 6.30, 6.40, 6.50],
+        "S": [6.00, 6.10, 6.20, 6.30, 6.40],
+    },
+}
+
+
+@dataclass
+class BasketEntry:
+    item: str
+    region: str
+    n: int
+    median: float
+    mad: float
+    sufficient: bool
+
+
+def build_regional_basket(records, min_samples=REGIONAL_MIN_SAMPLES):
+    """Group quote records into a regional basket: item -> region -> quotes.
+
+    records: dicts with keys ``item``, ``region`` (macro-region code) and
+    ``price``. Returns ``{item: {region: [prices...]}}`` with regions
+    validated against :data:`MACRO_REGIONS`. The companion
+    :func:`basket_stats` summarises each cell (n, median, MAD, sufficiency).
+    """
+    basket = {}
+    for rec in records:
+        region = str(rec["region"]).strip().upper()
+        if region not in MACRO_REGIONS:
+            raise ValueError(f"unknown macro-region: {rec['region']!r}")
+        basket.setdefault(str(rec["item"]), {}).setdefault(region, []).append(
+            float(rec["price"]))
+    return basket
+
+
+def basket_stats(basket, min_samples=REGIONAL_MIN_SAMPLES):
+    """Per-cell statistics of a basket built by :func:`build_regional_basket`
+    (or the bundled synthetic basket): one :class:`BasketEntry` per
+    (item, region), sorted by item then region."""
+    entries = []
+    for item in sorted(basket):
+        for region in sorted(basket[item]):
+            refs = basket[item][region]
+            median = statistics.median(refs)
+            mad = statistics.median([abs(p - median) for p in refs])
+            entries.append(BasketEntry(
+                item=item, region=region, n=len(refs), median=median,
+                mad=mad, sufficient=len(refs) >= min_samples))
+    return entries
+
+
+@dataclass
+class RegionalFinding:
+    item: str
+    region: str
+    price: float
+    basis: str  # "regional" | "national_fallback"
+    regional_median: float
+    regional_mad: float
+    regional_z: float
+    regional_level: str  # "ok" | "alert" | "critical"
+    national_median: float
+    national_mad: float
+    national_z: float
+    national_level: str
+    verdict_differs: bool
+
+
+def regional_robust_z(price, item, region, basket=None,
+                      min_samples=REGIONAL_MIN_SAMPLES):
+    """Robust Z-Score of ``price`` against the basket of its OWN region,
+    reported side by side with the pooled national score (Paper §5.6).
+
+    A single national basket systematically misjudges regions whose prices
+    are structurally higher (freight, distance): a fair price in the North
+    can look like overpricing nationally, and real overpricing in the
+    Southeast can hide inside the national spread. The regional score is
+    therefore the verdict; the national score is kept in the finding so a
+    reviewer can see exactly what regionalisation changed
+    (``verdict_differs``).
+
+    When the regional cell has fewer than ``min_samples`` quotes, the
+    regional score falls back to the national pool and ``basis`` records
+    ``"national_fallback"`` — never a silent substitution.
+    """
+    basket = basket if basket is not None else SYNTHETIC_REGIONAL_BASKET
+    region = str(region).strip().upper()
+    if region not in MACRO_REGIONS:
+        raise ValueError(f"unknown macro-region: {region!r}")
+    if item not in basket:
+        raise ValueError(f"item not in basket: {item!r}")
+    regional_refs = list(basket[item].get(region, []))
+    national_refs = [p for refs in basket[item].values() for p in refs]
+    if not national_refs:
+        raise ValueError(f"basket has no quotes for item: {item!r}")
+    national = robust_z(price, national_refs)
+    if len(regional_refs) >= min_samples:
+        regional = robust_z(price, regional_refs)
+        basis = "regional"
+    else:
+        regional = national
+        basis = "national_fallback"
+    return RegionalFinding(
+        item=item, region=region, price=float(price), basis=basis,
+        regional_median=regional.median, regional_mad=regional.mad,
+        regional_z=regional.z_robusto, regional_level=regional.level,
+        national_median=national.median, national_mad=national.mad,
+        national_z=national.z_robusto, national_level=national.level,
+        verdict_differs=(regional.level != national.level),
+    )
+
+
 @dataclass
 class BrandRestrictionFinding:
     text: str
