@@ -30,6 +30,7 @@ Oversight of public money is still mostly manual, sampling-based and *ex post* �
 | Cartel / shell company | Heterogeneous graphs (QSA, addresses, bids) + GNNs |
 | Expense splitting | Deterministic aggregation per sub-element and management unit vs. Art. 75 limits |
 | Steered tender notice | LLM auditor + RAG over TCU case law and Law 14,133/2021 |
+| Single-brand tender specification | Deterministic brand-restriction checker (brand + exclusivity marker, no equivalence clause) — blocked preventively at publication on the central platform (Paper §4.6) |
 
 Full detail: [docs/paper.md](docs/paper.md) · [Manifesto](MANIFESTO.md)
 
@@ -54,6 +55,7 @@ vigia-ai idi           examples/idi.csv
 vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai benford       examples/benford.csv
+vigia-ai edital        examples/edital.csv
 # or, without installing:
 PYTHONPATH=src python3 -m vigia_ai teto examples/teto.csv
 ```
@@ -67,7 +69,7 @@ pip install pytest && python3 -m pytest tests/ -q
 ## Roadmap
 
 - **Phase 1 (MVP):** PNCP / Federal Transparency Portal / QSA connectors; deterministic splitting and overpricing engine. *(Detector engine slice delivered in this repository.)*
-- **Phase 2 (Anti-Fraud Intelligence):** Semantic CATMAT/NCM standardisation by embeddings, regionalised Robust Z-Score, local corporate-graph builder.
+- **Phase 2 (Anti-Fraud Intelligence):** Semantic CATMAT/NCM standardisation by embeddings, regionalised Robust Z-Score, local corporate-graph builder, and the **central procurement platform layer (Paper §4.6)**: a single open API for all Executive spheres, built on the PNCP, with citizen-readable purchases, cross-body comparison, preventive blocking of single-brand specifications and best-offer search by technical characteristics.
 - **Phase 3 (Constitutional Ceiling & Diversion of Purpose):** Court/state payroll collectors, IDI at scale, earmarked-funds compatibility matrix (PNAE/FUNDEB/SUS).
 - **Phase 4 (Civic Action):** Friendly local web UI for non-technical citizens; automated generator of technical dossiers and draft representations.
 

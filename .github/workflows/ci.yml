@@ -23,3 +23,4 @@ jobs:
           PYTHONPATH=src python -m vigia_ai fracionamento examples/fracionamento.csv > /dev/null
           PYTHONPATH=src python -m vigia_ai sobrepreco examples/sobrepreco.csv > /dev/null
           PYTHONPATH=src python -m vigia_ai benford examples/benford.csv > /dev/null
+          PYTHONPATH=src python -m vigia_ai edital examples/edital.csv > /dev/null

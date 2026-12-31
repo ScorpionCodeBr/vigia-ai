@@ -11,6 +11,7 @@ CSV schemas (one file per detector):
   fracionamento: ug,subelemento,fiscal_year,amount,category
   sobrepreco:    price,reference_prices   (reference_prices separated by ';')
   benford:       amount
+  edital:        item,description   (brand-restriction checker, Paper 4.6)
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from .detectors import (
     LIMIT_ART75,
     check_benford,
     check_fracionamento,
+    check_brand_restriction,
     check_teto,
     compute_idi,
     robust_z,
@@ -73,6 +75,9 @@ def run(detector, path, teto=DEFAULT_TETO_BRL):
             refs = [float(x) for x in r["reference_prices"].split(";") if x.strip()]
             findings.append(asdict(robust_z(float(r["price"]), refs)))
         params = {"z_alert": 2.5, "z_critical": 3.5}
+    elif detector == "edital":
+        findings = [asdict(check_brand_restriction(r["description"])) for r in rows]
+        params = {"rule": "brand + exclusivity marker + no equivalence clause"}
     elif detector == "benford":
         values = [float(r["amount"]) for r in rows]
         findings = [asdict(check_benford(values))]
@@ -97,7 +102,7 @@ def main(argv=None):
         prog="vigia-ai",
         description="Deterministic public-budget auditing detectors (VIGIA-AI).")
     parser.add_argument("detector",
-                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford"])
+                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital"])
     parser.add_argument("csv", help="input CSV file (see module docstring for schemas)")
     parser.add_argument("--teto", type=float, default=DEFAULT_TETO_BRL,
                         help="constitutional ceiling in BRL (teto detector only)")

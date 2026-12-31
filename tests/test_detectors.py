@@ -180,3 +180,39 @@ def test_benford_small_amounts_first_digit():
     result = check_benford([0.15, 0.0012, 123.4])
     assert result.n == 3
     assert result.observed["1"] == pytest.approx(1.0)
+
+
+# --- Brand restriction (Paper 4.6) -------------------------------------------
+
+from vigia_ai.detectors import check_brand_restriction
+
+
+def test_brand_only_restriction_flagged():
+    f = check_brand_restriction("Computador desktop, somente marca Dell, 16GB RAM")
+    assert f.flagged is True and f.brand == "dell" and f.marker == "somente"
+
+
+def test_brand_with_equivalence_clause_not_flagged():
+    f = check_brand_restriction("Computador marca Dell ou equivalente, 16GB RAM")
+    assert f.flagged is False and f.has_equivalence_clause is True
+
+
+def test_technical_spec_without_brand_not_flagged():
+    f = check_brand_restriction("Computador desktop, processador 8 núcleos, 16GB RAM, SSD 512GB")
+    assert f.flagged is False and f.brand is None
+
+
+def test_brand_mention_without_exclusivity_not_flagged():
+    f = check_brand_restriction("Impressora HP, toner de alto rendimento")
+    assert f.flagged is False
+
+
+def test_brand_restriction_english_and_spanish():
+    assert check_brand_restriction("Desktop computer, Lenovo brand only").flagged is True
+    assert check_brand_restriction("Computadora, solamente marca Lenovo").flagged is True
+    assert check_brand_restriction("Computadora marca Lenovo o equivalente").flagged is False
+
+
+def test_brand_restriction_empty_text():
+    f = check_brand_restriction("")
+    assert f.flagged is False

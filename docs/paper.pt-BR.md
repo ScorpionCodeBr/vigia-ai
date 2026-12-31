@@ -104,6 +104,17 @@ A **Lei de Benford** é aplicada sobre grandes volumes de notas fiscais, mediç�
 | **Fracionamento de Despesa** | Agregação determinística acumulada por subelemento e UG | Portais de Transparência, PNCP | Bloqueio de nova dispensa ao atingir teto legal | Lista consolidada de dispensas fracionadas no exercício |
 | **Edital Direcionado** | LLM Auditor + RAG sobre jurisprudência do TCU e Lei 14.133/21 | Diários Oficiais, PNCP | Revisão obrigatória pela assessoria jurídica | Minuta automática de pedido de impugnação ao edital |
 
+### 4.6. Plataforma Central de Licitações e API Única do Poder Executivo
+
+Como camada de plataforma sobre a qual operam os detectores deste artigo, propõe-se uma **plataforma central de licitações, acessada por uma API única e aberta, utilizada por todas as esferas do Poder Executivo** — federal, estadual e municipal. A proposta não substitui em lei o Portal Nacional de Contratações Públicas (PNCP, Lei nº 14.133/2021): ela se constrói sobre ele, como a camada operacional unificada na qual editais, propostas, atas e contratos de todos os entes executivos são publicados, consultados e auditados em um só lugar, e na qual os motores das Seções 4.1 a 4.5 se conectam diretamente.
+
+Dessa unificação decorrem quatro efeitos estruturais:
+
+1. **Legibilidade cidadã:** por meio da plataforma e da API, todo cidadão poderá compreender para onde estão indo os recursos públicos — cada compra de cada órgão, em linguagem e formato acessíveis, sem depender de centenas de portais incompatíveis entre si.
+2. **Comparabilidade e delimitação do poder dos agentes públicos:** com todos os entes na mesma base, torna-se fácil fazer comparações entre órgãos, municípios e estados — quanto cada um paga pelo mesmo item, em que condições e de quem compra. A comparação permanente delimita estruturalmente o poder discricionário dos agentes públicos: o desvio deixa de ser invisível porque o parâmetro normal está a um clique de distância.
+3. **Bloqueio preventivo de especificação por marca:** o próprio sistema licitatório impediria, já no momento da publicação do edital, a compra de computadores — ou de qualquer item — em que fosse exigido que somente uma marca pudesse participar. Especificações passam a ser justificadas exclusivamente por **características técnicas necessárias**, nunca por marca: um verificador determinístico (extensão do Auditor de Cláusulas Restritivas da Seção 4.5) examina cada descrição de item e bloqueia preventivamente textos que nomeiem marca acompanhada de restrição de exclusividade sem cláusula de equivalência ("ou equivalente").
+4. **Busca da melhor oferta por características:** sobre o imenso banco de dados unificado, a própria plataforma busca as melhores ofertas conforme as características técnicas necessárias de cada compra — especificações, desempenho, prazos e condições — e não por marca, apresentando ao comprador público e ao cidadão as melhores ofertas registradas em todo o país para aquela necessidade.
+
 ## 5. Arquitetura do Software Cidadão Open-Source
 
 Para permitir que qualquer cidadão audite o dinheiro público e implemente melhorias sem depender de infraestrutura custosa em nuvem, o software adota quatro pilares de engenharia:

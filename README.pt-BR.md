@@ -30,6 +30,7 @@ A fiscalização do dinheiro público ainda é majoritariamente manual, amostral
 | Cartel / empresa de fachada | Grafos heterogêneos (QSA, endereços, lances) + GNNs |
 | Fracionamento de despesa | Agregação determinística por subelemento e UG frente aos limites do Art. 75 |
 | Edital direcionado | LLM auditor + RAG sobre jurisprudência do TCU e Lei nº 14.133/2021 |
+| Edital de marca única | Verificador determinístico de restrição de marca (marca + marcador de exclusividade, sem cláusula de equivalência) — bloqueado preventivamente na publicação, na plataforma central (Paper §4.6) |
 
 Detalhe completo: [docs/paper.pt-BR.md](docs/paper.pt-BR.md) · [Manifesto](MANIFESTO.pt-BR.md)
 
@@ -54,6 +55,7 @@ vigia-ai idi           examples/idi.csv
 vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai benford       examples/benford.csv
+vigia-ai edital        examples/edital.csv
 # ou, sem instalar:
 PYTHONPATH=src python3 -m vigia_ai teto examples/teto.csv
 ```
@@ -67,7 +69,7 @@ pip install pytest && python3 -m pytest tests/ -q
 ## Roadmap
 
 - **Fase 1 (MVP):** Conectores para PNCP, Portal da Transparência Federal e QSA; motor determinístico de fracionamento e sobrepreço. *(Fatia do motor de detectores entregue neste repositório.)*
-- **Fase 2 (Inteligência Antifraude):** Padronização semântica CATMAT/NCM por embeddings, Z-Score Robusto regionalizado e construtor local de grafos societários.
+- **Fase 2 (Inteligência Antifraude):** Padronização semântica CATMAT/NCM por embeddings, Z-Score Robusto regionalizado, construtor local de grafos societários e a **camada da plataforma central de licitações (Paper §4.6)**: API única e aberta para todas as esferas do Executivo, construída sobre o PNCP, com compras legíveis pelo cidadão, comparação entre entes, bloqueio preventivo de especificações de marca única e busca da melhor oferta por características técnicas.
 - **Fase 3 (Teto Constitucional e Desvio de Finalidade):** Coletores de folhas de tribunais/entes estaduais, IDI em escala e matriz de compatibilidade de verbas vinculadas (PNAE/FUNDEB/SUS).
 - **Fase 4 (Ação Cívica):** Interface web local amigável para cidadãos não técnicos e gerador automatizado de dossiês técnicos e minutas de representação.
 

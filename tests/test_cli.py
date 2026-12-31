@@ -25,7 +25,8 @@ def test_run_all_example_detectors():
     for detector, name in [("idi", "idi.csv"),
                            ("fracionamento", "fracionamento.csv"),
                            ("sobrepreco", "sobrepreco.csv"),
-                           ("benford", "benford.csv")]:
+                           ("benford", "benford.csv"),
+                           ("edital", "edital.csv")]:
         report = run(detector, f"{EXAMPLES}/{name}")
         assert report["detector"] == detector
         assert len(report["input_sha256"]) == 64

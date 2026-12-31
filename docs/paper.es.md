@@ -104,6 +104,17 @@ La **Ley de Benford** se aplica sobre grandes volúmenes de facturas, mediciones
 | **Fraccionamiento de Gasto** | Agregación determinista acumulada por subelemento y unidad gestora | Portales de Transparencia, PNCP | Bloqueo de nueva dispensa al alcanzar el techo legal | Lista consolidada de dispensas fraccionadas en el ejercicio |
 | **Pliego Direccionado** | LLM Auditor + RAG sobre jurisprudencia del TCU y Ley 14.133/21 | Diarios Oficiales, PNCP | Revisión obligatoria por la asesoría jurídica | Borrador automático de solicitud de impugnación del pliego |
 
+### 4.6. Plataforma Central de Licitaciones y API Única del Poder Ejecutivo
+
+Como capa de plataforma sobre la cual operan los detectores de este artículo, se propone una **plataforma central de licitaciones, accedida por una API única y abierta, utilizada por todas las esferas del Poder Ejecutivo** — federal, estatal y municipal. La propuesta no sustituye en ley al Portal Nacional de Contrataciones Públicas (PNCP, Ley nº 14.133/2021): se construye sobre él, como la capa operativa unificada en la cual pliegos, propuestas, actas y contratos de todos los entes ejecutivos se publican, consultan y auditan en un solo lugar, y en la cual los motores de las Secciones 4.1 a 4.5 se conectan directamente.
+
+De esa unificación se derivan cuatro efectos estructurales:
+
+1. **Legibilidad ciudadana:** por medio de la plataforma y de la API, todo ciudadano podrá comprender hacia dónde están yendo los recursos públicos — cada compra de cada órgano, en lenguaje y formato accesibles, sin depender de cientos de portales incompatibles entre sí.
+2. **Comparabilidad y delimitación del poder de los agentes públicos:** con todos los entes en la misma base, se vuelve fácil hacer comparaciones entre órganos, municipios y estados — cuánto paga cada uno por el mismo artículo, en qué condiciones y a quién compra. La comparación permanente delimita estructuralmente el poder discrecional de los agentes públicos: la desviación deja de ser invisible porque el parámetro normal está a un clic de distancia.
+3. **Bloqueo preventivo de especificación por marca:** el propio sistema licitatorio impediría, ya en el momento de la publicación del pliego, la compra de computadoras — o de cualquier artículo — en la que se exigiera que solamente una marca pudiera participar. Las especificaciones pasan a justificarse exclusivamente por **características técnicas necesarias**, nunca por marca: un verificador determinista (extensión del Auditor de Cláusulas Restrictivas de la Sección 4.5) examina cada descripción de artículo y bloquea preventivamente textos que nombren una marca acompañada de restricción de exclusividad sin cláusula de equivalencia ("o equivalente").
+4. **Búsqueda de la mejor oferta por características:** sobre la inmensa base de datos unificada, la propia plataforma busca las mejores ofertas conforme a las características técnicas necesarias de cada compra — especificaciones, desempeño, plazos y condiciones — y no por marca, presentando al comprador público y al ciudadano las mejores ofertas registradas en todo el país para esa necesidad.
+
 ## 5. Arquitectura del Software Ciudadano Open-Source
 
 Para permitir que cualquier ciudadano audite el dinero público e implemente mejoras sin depender de infraestructura costosa en la nube, el software adopta cuatro pilares de ingeniería:

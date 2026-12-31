@@ -30,6 +30,7 @@ La fiscalización del dinero público sigue siendo mayoritariamente manual, mues
 | Cartel / empresa fantasma | Grafos heterogéneos (QSA, direcciones, ofertas) + GNN |
 | Fraccionamiento de gasto | Agregación determinista por subelemento y unidad gestora frente a los límites del Art. 75 |
 | Pliego direccionado | LLM auditor + RAG sobre jurisprudencia del TCU y Ley nº 14.133/2021 |
+| Pliego de marca única | Verificador determinista de restricción de marca (marca + marcador de exclusividad, sin cláusula de equivalencia) — bloqueado preventivamente en la publicación, en la plataforma central (Artículo §4.6) |
 
 Detalle completo: [docs/paper.es.md](docs/paper.es.md) · [Manifiesto](MANIFESTO.es.md)
 
@@ -54,6 +55,7 @@ vigia-ai idi           examples/idi.csv
 vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai benford       examples/benford.csv
+vigia-ai edital        examples/edital.csv
 # o, sin instalar:
 PYTHONPATH=src python3 -m vigia_ai teto examples/teto.csv
 ```
@@ -67,7 +69,7 @@ pip install pytest && python3 -m pytest tests/ -q
 ## Hoja de ruta
 
 - **Fase 1 (MVP):** Conectores para PNCP, Portal de la Transparencia Federal y QSA; motor determinista de fraccionamiento y sobreprecio. *(Porción del motor de detectores entregada en este repositorio.)*
-- **Fase 2 (Inteligencia Antifraude):** Estandarización semántica CATMAT/NCM por embeddings, Z-Score Robusto regionalizado y constructor local de grafos societarios.
+- **Fase 2 (Inteligencia Antifraude):** Estandarización semántica CATMAT/NCM por embeddings, Z-Score Robusto regionalizado, constructor local de grafos societarios y la **capa de la plataforma central de licitaciones (Artículo §4.6)**: API única y abierta para todas las esferas del Ejecutivo, construida sobre el PNCP, con compras legibles por el ciudadano, comparación entre entes, bloqueo preventivo de especificaciones de marca única y búsqueda de la mejor oferta por características técnicas.
 - **Fase 3 (Techo Constitucional y Desviación de Finalidad):** Colectores de nóminas de tribunales/entes estatales, IDI a escala y matriz de compatibilidad de partidas vinculadas (PNAE/FUNDEB/SUS).
 - **Fase 4 (Acción Cívica):** Interfaz web local amigable para ciudadanos no técnicos y generador automatizado de expedientes técnicos y borradores de representación.
 

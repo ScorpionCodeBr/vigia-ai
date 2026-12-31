@@ -11,3 +11,4 @@ body, company or payment.
 | `fracionamento.csv` | `fracionamento` | ug,subelemento,fiscal_year,amount,category |
 | `sobrepreco.csv` | `sobrepreco` | price,reference_prices (`;`-separated) |
 | `benford.csv` | `benford` | amount |
+| `edital.csv` | `edital` | item,description |

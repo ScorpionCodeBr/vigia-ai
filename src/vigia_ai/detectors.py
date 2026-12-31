@@ -246,3 +246,68 @@ def check_benford(values, chi2_critical=20.09, mad_critical=0.015):
         chi_square=round(chi2, 4), mad_conformity=round(mad_conf, 6),
         flag=(chi2 > chi2_critical or mad_conf > mad_critical),
     )
+
+
+# ---------------------------------------------------------------------------
+# 4.6 Central procurement platform — brand-restriction checker
+# ---------------------------------------------------------------------------
+
+#: Well-known brands used by the deterministic checker. The list is data,
+#: not law: deployments on the central platform extend it from CATMAT and
+#: from the unified procurement database itself.
+KNOWN_BRANDS = [
+    "acer", "apple", "asus", "dell", "hp", "lenovo", "lg", "microsoft",
+    "positivo", "samsung", "sony", "xiaomi", "motorola", "philips",
+    "electrolux", "bosch", "makita", "toyota", "volkswagen", "fiat", "ford",
+]
+
+#: Markers that turn a brand mention into an exclusivity restriction
+#: (Portuguese, English, Spanish).
+EXCLUSIVITY_MARKERS = [
+    "somente", "apenas", "exclusivamente", "unica marca", "única marca",
+    "only", "solely", "exclusively", "single brand",
+    "solamente", "únicamente", "unicamente", "exclusivamente",
+]
+
+#: Equivalence clauses that remove the exclusivity (the specification stays
+#: open to technically equivalent offers).
+EQUIVALENCE_MARKERS = [
+    "ou equivalente", "ou similar", "ou compativel", "ou compatível",
+    "or equivalent", "or similar",
+    "o equivalente", "o similar",
+]
+
+
+@dataclass
+class BrandRestrictionFinding:
+    text: str
+    brand: str | None
+    marker: str | None
+    has_equivalence_clause: bool
+    flagged: bool
+
+
+def _normalize(text):
+    return " " + " ".join(str(text).lower().split()) + " "
+
+
+def check_brand_restriction(text, brands=None):
+    """Flag tender item descriptions that restrict bidding to a single brand.
+
+    A description is flagged when it (1) names a known brand, (2) carries an
+    exclusivity marker ("somente", "apenas", "only", "solamente", ...) and
+    (3) has NO equivalence clause ("ou equivalente", "or equivalent",
+    "o equivalente"). Brand mentions with an equivalence clause, and purely
+    technical specifications with no brand at all, are not flagged: on the
+    central platform, procurement is specified by technical characteristics,
+    never by brand (Paper section 4.6).
+    """
+    brands = brands or KNOWN_BRANDS
+    norm = _normalize(text)
+    brand = next((b for b in brands if f" {b} " in norm or f" {b}," in norm
+                  or f" {b}." in norm or norm.strip().endswith(b)), None)
+    marker = next((m for m in EXCLUSIVITY_MARKERS if m in norm), None)
+    has_eq = any(m in norm for m in EQUIVALENCE_MARKERS)
+    flagged = bool(brand and marker and not has_eq)
+    return BrandRestrictionFinding(text=str(text), brand=brand, marker=marker,
+                                   has_equivalence_clause=has_eq, flagged=flagged)

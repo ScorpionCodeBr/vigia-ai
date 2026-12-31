@@ -104,6 +104,17 @@ The public database is modelled as a heterogeneous graph G = (V, E), where verti
 | **Expense Splitting** | Deterministic accumulated aggregation per sub-element and management unit | Transparency Portals, PNCP | Block of a new waiver upon reaching the legal ceiling | Consolidated list of split waivers in the fiscal year |
 | **Steered Tender Notice** | LLM Auditor + RAG over TCU case law and Law 14,133/21 | Official Gazettes, PNCP | Mandatory review by the legal department | Automatic draft of a tender-challenge request |
 
+### 4.6. Central Procurement Platform and a Single API for the Executive Branch
+
+As the platform layer on which this article's detectors operate, we propose a **central procurement platform, accessed through a single open API, used by all spheres of the Executive Branch** — federal, state and municipal. The proposal does not replace the National Public Procurement Portal (PNCP, Law No. 14,133/2021) in law: it builds on it, as the unified operational layer in which tender notices, proposals, minutes and contracts of all executive entities are published, consulted and audited in one place, and into which the engines of Sections 4.1 to 4.5 plug directly.
+
+Four structural effects follow from this unification:
+
+1. **Citizen readability:** through the platform and the API, every citizen will be able to understand where public resources are going — every purchase by every body, in accessible language and format, without depending on hundreds of mutually incompatible portals.
+2. **Comparability and delimitation of public agents' power:** with all entities in the same database, it becomes easy to make comparisons across bodies, municipalities and states — how much each one pays for the same item, under what conditions and from whom. Permanent comparison structurally delimits the discretionary power of public agents: the deviation stops being invisible because the normal benchmark is one click away.
+3. **Preventive blocking of brand-based specification:** the procurement system itself would prevent, already at the moment the tender notice is published, the purchase of computers — or of any item — in which it was required that only one brand could participate. Specifications must be justified exclusively by **necessary technical characteristics**, never by brand: a deterministic checker (an extension of the Restrictive-Clause Auditor of Section 4.5) examines each item description and preventively blocks texts that name a brand together with an exclusivity restriction and no equivalence clause ("or equivalent").
+4. **Best-offer search by characteristics:** over the immense unified database, the platform itself searches for the best offers according to the necessary technical characteristics of each purchase — specifications, performance, deadlines and conditions — and not by brand, presenting to the public buyer and to the citizen the best offers recorded across the whole country for that need.
+
 ## 5. Architecture of the Open-Source Citizen Software
 
 To allow any citizen to audit public money and implement improvements without depending on costly cloud infrastructure, the software adopts four engineering pillars:
