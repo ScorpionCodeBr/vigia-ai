@@ -91,6 +91,10 @@ Some portals cannot be audited at all — scanned PDFs only, no bulk download, n
 
 Earmarked money may only buy what its purpose allows. The `compat` detector crosses each purchase against its programme's allowlist — NCM chapters of the item and CNAE divisions of the supplier — for **PNAE** (school meals), **FUNDEB** (basic education) and **SUS** (health), with double verification: when both codes are present, both must match, and a purchase with no codes is reported **unverifiable**, never assumed compatible. The bundled matrix is **synthetic** (demonstration allowlists, not a legal opinion).
 
+## Corporate graph: cover bidding and shell companies (Paper §5.9)
+
+Cartels are relational. The `graph` detector builds a local QSA-style graph (companies, partners, addresses, tenders) from bid records and scores each company with published weights summing to 100: shared partner (25), shared address (15), cover bidding (30 — a pair meeting in ≥2 tenders, one side winning all shared tenders, the other none), young winner (15) and thin capital (15 — total won >10× share capital). ≥50 is critical, ≥25 an alert. A signal is a qualified indication, never proof. The bundled example is **synthetic** (a critical cover pair, an alert young thin winner, a clean independent).
+
 ## Roadmap
 
 - **Phase 1 (MVP):** PNCP / Federal Transparency Portal / QSA connectors; deterministic splitting and overpricing engine. *(Detector engine slice delivered in this repository.)*

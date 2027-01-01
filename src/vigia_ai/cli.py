@@ -25,6 +25,12 @@ CSV schemas (one file per detector):
                                      matrix, Paper 5.8; programme =
                                      PNAE|FUNDEB|SUS, bundled SYNTHETIC
                                      demonstration allowlists)
+  graph:         company,partner,address,tender,bid_amount,won,
+                 founded_months,share_capital
+                                     (local corporate-graph builder, Paper
+                                     5.9; QSA-style partner/address links,
+                                     cover-bidding and shell-company
+                                     heuristics over SYNTHETIC bid records)
 
 Subcommand ``city-mirror`` (Paper 5.5, One-City Mirror Kit):
 
@@ -44,10 +50,16 @@ from dataclasses import asdict
 from . import __version__
 from .detectors import (
     COMPAT_MATRIX,
+    COVER_MIN_COBIDS,
     DEFAULT_TETO_BRL,
+    GRAPH_SIGNAL_WEIGHTS,
     LIMIT_ART75,
     OPACITY_DIMENSIONS,
     REGIONAL_MIN_SAMPLES,
+    SHELL_CAPITAL_MULTIPLE,
+    SHELL_YOUNG_MONTHS,
+    analyse_graph,
+    build_corporate_graph,
     check_benford,
     check_compat_records,
     check_fracionamento,
@@ -134,6 +146,18 @@ def run(detector, path, teto=DEFAULT_TETO_BRL):
                           "no code supplied = unverifiable",
                   "matrix": "bundled SYNTHETIC demonstration allowlists "
                             "(demonstration data, not a legal opinion)"}
+    elif detector == "graph":
+        graph = build_corporate_graph(rows)
+        findings = [asdict(f) for f in analyse_graph(rows)]
+        params = {"companies": len(graph.companies),
+                  "nodes": sum(len(v) for v in graph.nodes.values()),
+                  "edges": len(graph.edges),
+                  "signal_weights": GRAPH_SIGNAL_WEIGHTS,
+                  "cover_min_cobids": COVER_MIN_COBIDS,
+                  "shell_young_months": SHELL_YOUNG_MONTHS,
+                  "shell_capital_multiple": SHELL_CAPITAL_MULTIPLE,
+                  "levels": ">=50 critical, >=25 alert, else ok",
+                  "note": "signals are qualified indications, never proof"}
     elif detector == "benford":
         values = [float(r["amount"]) for r in rows]
         findings = [asdict(check_benford(values))]
@@ -198,7 +222,7 @@ def main(argv=None):
         prog="vigia-ai",
         description="Deterministic public-budget auditing detectors (VIGIA-AI).")
     parser.add_argument("detector",
-                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional", "opacity", "compat"])
+                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional", "opacity", "compat", "graph"])
     parser.add_argument("csv", help="input CSV file (see module docstring for schemas)")
     parser.add_argument("--teto", type=float, default=DEFAULT_TETO_BRL,
                         help="constitutional ceiling in BRL (teto detector only)")

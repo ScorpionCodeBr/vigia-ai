@@ -1,0 +1,7 @@
+company,partner,address,tender,bid_amount,won,founded_months,share_capital
+Alfa Comercial (fictitious),Socio Compartilhado (fictitious),Rua Sintetica 100 (fictitious),T-001 (fictitious),50000,true,60,200000
+Beta Cobertura (fictitious),Socio Compartilhado (fictitious),Rua Sintetica 100 (fictitious),T-001 (fictitious),52000,false,60,200000
+Alfa Comercial (fictitious),Socio Compartilhado (fictitious),Rua Sintetica 100 (fictitious),T-002 (fictitious),60000,true,60,200000
+Beta Cobertura (fictitious),Socio Compartilhado (fictitious),Rua Sintetica 100 (fictitious),T-002 (fictitious),61500,false,60,200000
+Gama Independente (fictitious),Socia Unica Gama (fictitious),Avenida Propria 900 (fictitious),T-003 (fictitious),40000,true,120,500000
+Delta Recente (fictitious),Socio Unico Delta (fictitious),Travessa Nova 7 (fictitious),T-004 (fictitious),90000,true,6,5000

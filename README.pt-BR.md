@@ -91,6 +91,10 @@ Alguns portais simplesmente não podem ser auditados — apenas PDFs escaneados,
 
 Recurso carimbado só pode comprar o que a sua finalidade permite. O detector `compat` cruza cada compra com a lista branca do seu programa — capítulos NCM do item e divisões CNAE do fornecedor — para **PNAE** (merenda escolar), **FUNDEB** (educação básica) e **SUS** (saúde), com dupla verificação: quando os dois códigos estão presentes, ambos precisam combinar, e compra sem código nenhum é registrada como **não verificável**, nunca presumida compatível. A matriz embutida é **sintética** (allowlists de demonstração, não é parecer jurídico).
 
+## Grafo societário: lances de cobertura e empresas de fachada (Paper §5.9)
+
+Cartéis são relacionais. O detector `graph` constrói um grafo local no estilo QSA (empresas, sócios, endereços, licitações) a partir de registros de lances e pontua cada empresa com pesos publicados somando 100: sócio compartilhado (25), endereço compartilhado (15), lance de cobertura (30 — par que se encontra em ≥2 licitações, um lado vencendo todas as compartilhadas e o outro nenhuma), vencedora jovem (15) e capital magro (15 — total vencido >10× o capital social). ≥50 é crítico, ≥25 é alerta. Um sinal é indício qualificado, nunca prova. O exemplo embutido é **sintético** (um par de cobertura crítico, uma vencedora jovem de capital magro em alerta, uma independente limpa).
+
 ## Roadmap
 
 - **Fase 1 (MVP):** Conectores para PNCP, Portal da Transparência Federal e QSA; motor determinístico de fracionamento e sobrepreço. *(Fatia do motor de detectores entregue neste repositório.)*

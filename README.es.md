@@ -91,6 +91,10 @@ Algunos portales simplemente no pueden auditarse: solo PDF escaneados, sin desca
 
 El dinero etiquetado solo puede comprar lo que su finalidad permite. El detector `compat` cruza cada compra con la lista blanca de su programa — capítulos NCM del ítem y divisiones CNAE del proveedor — para **PNAE** (alimentación escolar), **FUNDEB** (educación básica) y **SUS** (salud), con doble verificación: cuando ambos códigos están presentes, ambos deben coincidir, y una compra sin ningún código se registra como **no verificable**, nunca presuntamente compatible. La matriz incluida es **sintética** (allowlists de demostración, no es un dictamen jurídico).
 
+## Grafo societario: ofertas de cobertura y empresas fantasma (Artículo §5.9)
+
+Los carteles son relacionales. El detector `graph` construye un grafo local al estilo QSA (empresas, socios, direcciones, licitaciones) a partir de registros de ofertas y puntúa cada empresa con pesos publicados que suman 100: socio compartido (25), dirección compartida (15), oferta de cobertura (30 — par que se encuentra en ≥2 licitaciones, un lado ganando todas las compartidas y el otro ninguna), ganadora joven (15) y capital escaso (15 — total ganado >10× el capital social). ≥50 es crítico, ≥25 es alerta. Una señal es un indicio cualificado, nunca una prueba. El ejemplo incluido es **sintético** (un par de cobertura crítico, una ganadora joven de capital escaso en alerta, una independiente limpia).
+
 ## Hoja de ruta
 
 - **Fase 1 (MVP):** Conectores para PNCP, Portal de la Transparencia Federal y QSA; motor determinista de fraccionamiento y sobreprecio. *(Porción del motor de detectores entregada en este repositorio.)*

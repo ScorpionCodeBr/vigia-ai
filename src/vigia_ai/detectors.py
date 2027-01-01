@@ -655,6 +655,206 @@ def check_compat_records(records, matrix=None):
                          cnae=r.get("cnae"), matrix=matrix) for r in records]
 
 
+# ---------------------------------------------------------------------------
+# D3 — Local corporate-graph builder (QSA-style) + cover-bidding / shell
+# ---------------------------------------------------------------------------
+
+#: Minimum co-bids before a pair can be read as cover bidding: the pair must
+#: meet in at least this many tenders, one side winning every shared tender
+#: and the other winning none of them.
+COVER_MIN_COBIDS = 2
+
+#: A winner founded at most this many months before is "young".
+SHELL_YOUNG_MONTHS = 12
+
+#: A winner whose total won exceeds this multiple of its share capital is
+#: "thinly capitalised" for the contracts it took.
+SHELL_CAPITAL_MULTIPLE = 10.0
+
+#: Signal weights (Paper §5.9). Presence-based, never per-occurrence, so the
+#: score of a company is bounded in [0, 100] and can be recomputed by hand.
+GRAPH_SIGNAL_WEIGHTS = {
+    "shared_partner": 25,
+    "shared_address": 15,
+    "cover_bidding": 30,
+    "young_winner": 15,
+    "thin_capital": 15,
+}
+
+
+@dataclass
+class CorporateGraph:
+    nodes: dict = field(default_factory=dict)  # type -> sorted [names]
+    edges: list = field(default_factory=list)  # sorted [(src, kind, dst)]
+    companies: list = field(default_factory=list)
+
+
+@dataclass
+class GraphFinding:
+    company: str
+    partners: list = field(default_factory=list)
+    addresses: list = field(default_factory=list)
+    tenders_bid: int = 0
+    tenders_won: int = 0
+    total_won: float = 0.0
+    shared_partners: dict = field(default_factory=dict)
+    shared_addresses: dict = field(default_factory=dict)
+    cover_pairs: list = field(default_factory=list)
+    signals: list = field(default_factory=list)
+    score: int = 0
+    level: str = "ok"  # "ok" | "alert" | "critical"
+    flagged: bool = False
+
+
+def _truthy(value):
+    return str(value).strip().lower() in {"true", "1", "yes", "y", "sim", "s"}
+
+
+def build_corporate_graph(records):
+    """Build the local QSA-style corporate graph from bid records.
+
+    records: dicts with keys ``company`` and optional ``partner``,
+    ``address`` and ``tender`` (+ ``won``). Node types are ``company``,
+    ``partner``, ``address`` and ``tender``; edge kinds are ``partner_of``,
+    ``located_at``, ``bid_in`` and ``won``. Everything is local and
+    deterministic: nodes and edges are returned sorted, duplicates removed.
+    Rows without a company name carry no graph information and are skipped.
+    """
+    nodes = {"company": set(), "partner": set(), "address": set(), "tender": set()}
+    edges = set()
+    for rec in records:
+        company = str(rec.get("company") or "").strip()
+        if not company:
+            continue
+        nodes["company"].add(company)
+        partner = str(rec.get("partner") or "").strip()
+        if partner:
+            nodes["partner"].add(partner)
+            edges.add((partner, "partner_of", company))
+        address = str(rec.get("address") or "").strip()
+        if address:
+            nodes["address"].add(address)
+            edges.add((company, "located_at", address))
+        tender = str(rec.get("tender") or "").strip()
+        if tender:
+            nodes["tender"].add(tender)
+            edges.add((company, "bid_in", tender))
+            if _truthy(rec.get("won", "")):
+                edges.add((company, "won", tender))
+    return CorporateGraph(
+        nodes={k: sorted(v) for k, v in nodes.items()},
+        edges=sorted(edges), companies=sorted(nodes["company"]))
+
+
+def analyse_graph(records):
+    """Cover-bidding and shell-company heuristics over the corporate graph.
+
+    One finding per company, sorted by score descending then company name.
+    Signals (presence-based, weights in :data:`GRAPH_SIGNAL_WEIGHTS`):
+    ``shared_partner`` / ``shared_address`` — a partner or address shared
+    with another company; ``cover_bidding`` — a pair meeting in at least
+    :data:`COVER_MIN_COBIDS` tenders where one side won every shared tender
+    and the other won none (both sides carry the signal: the winner as the
+    beneficiary, the loser as the cover); ``young_winner`` — won a tender
+    while founded at most :data:`SHELL_YOUNG_MONTHS` months earlier;
+    ``thin_capital`` — total won above :data:`SHELL_CAPITAL_MULTIPLE` times
+    the share capital. Levels: score >= 50 ``critical``, >= 25 ``alert``.
+    A signal is a qualified indication, never proof of a cartel or a shell.
+    """
+    records = list(records)
+    graph = build_corporate_graph(records)
+    partners_of, addresses_of = {}, {}
+    bids, wins, won_amount = {}, {}, {}
+    founded, capital = {}, {}
+    seen_win = set()
+    for rec in records:
+        company = str(rec.get("company") or "").strip()
+        if not company:
+            continue
+        partners_of.setdefault(company, set())
+        addresses_of.setdefault(company, set())
+        bids.setdefault(company, set())
+        wins.setdefault(company, set())
+        if str(rec.get("partner") or "").strip():
+            partners_of[company].add(str(rec["partner"]).strip())
+        if str(rec.get("address") or "").strip():
+            addresses_of[company].add(str(rec["address"]).strip())
+        tender = str(rec.get("tender") or "").strip()
+        if tender:
+            bids[company].add(tender)
+            if _truthy(rec.get("won", "")):
+                wins[company].add(tender)
+                key = (company, tender)
+                if key not in seen_win:
+                    seen_win.add(key)
+                    try:
+                        won_amount[company] = won_amount.get(company, 0.0) + float(rec.get("bid_amount") or 0)
+                    except (TypeError, ValueError):
+                        pass
+        for store, key in ((founded, "founded_months"), (capital, "share_capital")):
+            raw = rec.get(key)
+            if raw not in (None, ""):
+                try:
+                    val = float(raw)
+                except (TypeError, ValueError):
+                    continue
+                store[company] = min(store[company], val) if company in store else val
+
+    def _shared(mapping):
+        by_key = {}
+        for comp, keys in mapping.items():
+            for k in keys:
+                by_key.setdefault(k, set()).add(comp)
+        out = {}
+        for comp, keys in mapping.items():
+            shared = {k: sorted(by_key[k] - {comp}) for k in sorted(keys)
+                      if len(by_key[k]) > 1}
+            out[comp] = shared
+        return out
+
+    shared_partners = _shared(partners_of)
+    shared_addresses = _shared(addresses_of)
+    cover = {c: set() for c in graph.companies}
+    for i, a in enumerate(graph.companies):
+        for b in graph.companies[i + 1:]:
+            common = bids.get(a, set()) & bids.get(b, set())
+            if len(common) < COVER_MIN_COBIDS:
+                continue
+            a_won = common & wins.get(a, set())
+            b_won = common & wins.get(b, set())
+            if (len(a_won) == len(common) and not b_won) or (
+                    len(b_won) == len(common) and not a_won):
+                cover[a].add(b)
+                cover[b].add(a)
+    findings = []
+    for company in graph.companies:
+        signals = []
+        if shared_partners.get(company):
+            signals.append("shared_partner")
+        if shared_addresses.get(company):
+            signals.append("shared_address")
+        if cover.get(company):
+            signals.append("cover_bidding")
+        total_won = round(won_amount.get(company, 0.0), 2)
+        if wins.get(company) and company in founded and founded[company] <= SHELL_YOUNG_MONTHS:
+            signals.append("young_winner")
+        if total_won > 0 and company in capital and capital[company] > 0 and (
+                total_won > SHELL_CAPITAL_MULTIPLE * capital[company]):
+            signals.append("thin_capital")
+        score = sum(GRAPH_SIGNAL_WEIGHTS[s] for s in signals)
+        level = "critical" if score >= 50 else "alert" if score >= 25 else "ok"
+        findings.append(GraphFinding(
+            company=company, partners=sorted(partners_of.get(company, set())),
+            addresses=sorted(addresses_of.get(company, set())),
+            tenders_bid=len(bids.get(company, set())),
+            tenders_won=len(wins.get(company, set())), total_won=total_won,
+            shared_partners=shared_partners.get(company, {}),
+            shared_addresses=shared_addresses.get(company, {}),
+            cover_pairs=sorted(cover.get(company, set())), signals=signals,
+            score=score, level=level, flagged=(level != "ok")))
+    return sorted(findings, key=lambda f: (-f.score, f.company))
+
+
 #: Bundled SYNTHETIC portal snapshots: fictitious portals only, created to
 #: demonstrate and test the index across its whole range. They do not
 #: describe any real portal or public body.
