@@ -1,0 +1,5 @@
+portal,days_since_update,machine_readable,bulk_download,open_api,search,historical_archive,text_layer,lai_channel,data_dictionary,open_licence
+Portal Alfa (fictitious),3,true,true,true,true,true,true,true,true,true
+Portal Beta (fictitious),45,true,false,false,true,true,true,true,false,true
+Portal Delta (fictitious),60,true,false,false,true,false,false,true,false,false
+Portal Gama (fictitious),120,false,false,false,true,false,false,true,false,false

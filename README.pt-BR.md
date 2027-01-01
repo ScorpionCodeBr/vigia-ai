@@ -55,6 +55,7 @@ vigia-ai idi           examples/idi.csv
 vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai regional      examples/sobrepreco_regional.csv
+vigia-ai opacity       examples/opacity.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # ou, sem instalar:
@@ -80,6 +81,10 @@ vigia-ai city-mirror --config examples/city/city.config.json \
 ## Cesta regionalizada (Paper §5.6)
 
 Uma cesta nacional única erra nos dois sentidos: condena preço justo no Norte (frete) e esconde sobrepreço no Sudeste. O detector `regional` calcula o Z-Score Robusto contra a cesta **da própria macrorregião** do item (N/NE/CO/SE/S), publica o escore nacional ao lado e só usa a cesta regional com no mínimo 3 cotações — abaixo disso, recai na nacional e registra `national_fallback`. A cesta embutida é **sintética** (dados de demonstração).
+
+## Índice de Opacidade de Portais (Paper §5.7)
+
+Alguns portais simplesmente não podem ser auditados — apenas PDFs escaneados, sem download em massa, sem API, meses sem atualização. O detector `opacity` pontua um retrato do portal em dez dimensões verificáveis de 10 pontos cada (dados legíveis por máquina, download em massa, API aberta, busca, arquivo histórico, camada de texto, canal da LAI, dicionário de dados, licença aberta, atualidade), publica as dimensões ausentes junto com o escore e ordena os portais do mais opaco ao mais transparente: ≥80 transparente, ≥50 parcial, ≥25 opaco, abaixo de 25 crítico. Os retratos embutidos são **sintéticos** (portais fictícios cobrindo as quatro faixas).
 
 ## Roadmap
 

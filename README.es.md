@@ -55,6 +55,7 @@ vigia-ai idi           examples/idi.csv
 vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai regional      examples/sobrepreco_regional.csv
+vigia-ai opacity       examples/opacity.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # o, sin instalar:
@@ -80,6 +81,10 @@ vigia-ai city-mirror --config examples/city/city.config.json \
 ## Cesta regionalizada (Artículo §5.6)
 
 Una cesta nacional única yerra en ambos sentidos: condena precios justos en el Norte (flete) y esconde sobreprecios en el Sudeste. El detector `regional` calcula el Z-Score Robusto contra la cesta **de la propia macrorregión** del ítem (N/NE/CO/SE/S), publica el puntaje nacional al lado y solo usa la cesta regional con un mínimo de 3 cotizaciones — por debajo de eso, recae en la nacional y registra `national_fallback`. La cesta incluida es **sintética** (datos de demostración).
+
+## Índice de Opacidad de Portales (Artículo §5.7)
+
+Algunos portales simplemente no pueden auditarse: solo PDF escaneados, sin descarga masiva, sin API, meses sin actualización. El detector `opacity` puntúa una instantánea del portal en diez dimensiones verificables de 10 puntos cada una (datos legibles por máquina, descarga masiva, API abierta, búsqueda, archivo histórico, capa de texto, canal de la LAI, diccionario de datos, licencia abierta, actualidad), publica las dimensiones ausentes junto con el puntaje y ordena los portales del más opaco al más transparente: ≥80 transparente, ≥50 parcial, ≥25 opaco, por debajo de 25 crítico. Las instantáneas incluidas son **sintéticas** (portales ficticios que cubren las cuatro bandas).
 
 ## Hoja de ruta
 

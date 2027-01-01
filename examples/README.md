@@ -13,4 +13,5 @@ body, company or payment.
 | `sobrepreco_regional.csv` | `regional` | item,region,price — regionalised Robust Z-Score (Paper §5.6) against the bundled **synthetic** regional basket |
 | `benford.csv` | `benford` | amount |
 | `edital.csv` | `edital` | item,description |
+| `opacity.csv` | `opacity` | portal,days_since_update + 9 boolean dimensions — Portal Opacity Index (Paper §5.7) over **synthetic, fictitious** portal snapshots spanning all four bands (100/65/35/20) |
 | `city/` | `city-mirror` | One-City Mirror Kit example: `city.config.json` for a **synthetic, fictitious** city plus two snapshots one week apart (`snapshot-a/`, `snapshot-b/`), each with `gazette.json`, `procurement.csv` and `council.csv` — run `vigia-ai city-mirror --config examples/city/city.config.json --snapshot-a examples/city/snapshot-a --snapshot-b examples/city/snapshot-b` |

@@ -6,6 +6,6 @@ implementing the formulas defined in the VIGIA-AI technical-legal paper
 conviction: every alert is reproducible and subject to human review.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 __all__ = ["__version__"]

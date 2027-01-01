@@ -55,6 +55,7 @@ vigia-ai idi           examples/idi.csv
 vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai regional      examples/sobrepreco_regional.csv
+vigia-ai opacity       examples/opacity.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # or, without installing:
@@ -80,6 +81,10 @@ vigia-ai city-mirror --config examples/city/city.config.json \
 ## Regionalised basket (Paper §5.6)
 
 A single national basket errs in both directions: it condemns fair prices in the North (freight) and hides overpricing in the Southeast. The `regional` detector computes the Robust Z-Score against the basket of the item's **own macro-region** (N/NE/CO/SE/S), publishes the national score alongside it, and only trusts the regional basket with at least 3 quotes — below that it falls back to the national pool and records `national_fallback`. The bundled basket is **synthetic** (demonstration data).
+
+## Portal Opacity Index (Paper §5.7)
+
+Some portals cannot be audited at all — scanned PDFs only, no bulk download, no API, months without an update. The `opacity` detector scores a portal snapshot over ten verifiable dimensions worth 10 points each (machine-readable data, bulk download, open API, search, historical archive, text layer, LAI channel, data dictionary, open licence, timeliness), publishes the missing dimensions alongside the score, and ranks portals most opaque first: ≥80 transparent, ≥50 partial, ≥25 opaque, below 25 critical. The bundled snapshots are **synthetic** (fictitious portals spanning all four bands).
 
 ## Roadmap
 

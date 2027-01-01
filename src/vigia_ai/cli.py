@@ -15,6 +15,11 @@ CSV schemas (one file per detector):
   regional:      item,region,price  (regionalised Robust Z-Score, Paper 5.6;
                                      region = N|NE|CO|SE|S, bundled synthetic
                                      regional basket)
+  opacity:       portal,days_since_update,machine_readable,bulk_download,
+                 open_api,search,historical_archive,text_layer,lai_channel,
+                 data_dictionary,open_licence
+                                     (Portal Opacity Index, Paper 5.7; booleans
+                                     as true/false, 1/0 or yes/no)
 
 Subcommand ``city-mirror`` (Paper 5.5, One-City Mirror Kit):
 
@@ -35,15 +40,23 @@ from . import __version__
 from .detectors import (
     DEFAULT_TETO_BRL,
     LIMIT_ART75,
+    OPACITY_DIMENSIONS,
     REGIONAL_MIN_SAMPLES,
     check_benford,
     check_fracionamento,
     check_brand_restriction,
     check_teto,
     compute_idi,
+    compute_opacity,
     regional_robust_z,
     robust_z,
 )
+
+_TRUE_WORDS = {"true", "1", "yes", "y", "sim", "s", "verdadeiro"}
+
+
+def _parse_bool(value):
+    return str(value).strip().lower() in _TRUE_WORDS
 
 
 def _sha256(path):
@@ -94,6 +107,18 @@ def run(detector, path, teto=DEFAULT_TETO_BRL):
         params = {"z_alert": 2.5, "z_critical": 3.5,
                   "min_regional_samples": REGIONAL_MIN_SAMPLES,
                   "basket": "bundled SYNTHETIC regional basket (demonstration data)"}
+    elif detector == "opacity":
+        findings = []
+        for r in rows:
+            snap = {"portal": r["portal"],
+                    "days_since_update": int(r["days_since_update"])}
+            for name in OPACITY_DIMENSIONS:
+                snap[name] = _parse_bool(r.get(name, ""))
+            findings.append(asdict(compute_opacity(snap)))
+        findings.sort(key=lambda f: (f["score"], f["portal"]))
+        params = {"dimensions": OPACITY_DIMENSIONS, "points_per_dimension": 10,
+                  "timeliness": "1.0 if <=30 days, 0.5 if <=90 days, else 0.0",
+                  "levels": ">=80 transparent, >=50 partial, >=25 opaque, else critical"}
     elif detector == "benford":
         values = [float(r["amount"]) for r in rows]
         findings = [asdict(check_benford(values))]
@@ -158,7 +183,7 @@ def main(argv=None):
         prog="vigia-ai",
         description="Deterministic public-budget auditing detectors (VIGIA-AI).")
     parser.add_argument("detector",
-                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional"])
+                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional", "opacity"])
     parser.add_argument("csv", help="input CSV file (see module docstring for schemas)")
     parser.add_argument("--teto", type=float, default=DEFAULT_TETO_BRL,
                         help="constitutional ceiling in BRL (teto detector only)")

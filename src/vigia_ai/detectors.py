@@ -465,3 +465,112 @@ def check_brand_restriction(text, brands=None):
     flagged = bool(brand and marker and not has_eq)
     return BrandRestrictionFinding(text=str(text), brand=brand, marker=marker,
                                    has_equivalence_clause=has_eq, flagged=flagged)
+
+
+# ---------------------------------------------------------------------------
+# E2 — Portal Opacity Index over synthetic portal snapshots
+# ---------------------------------------------------------------------------
+
+#: Boolean dimensions of the Portal Opacity Index (Paper §5.7). Each is a
+#: verifiable property of a transparency portal snapshot, not an opinion:
+#: the data either is there, in that form, or it is not.
+OPACITY_DIMENSIONS = [
+    "machine_readable",     # structured data (CSV/JSON), not only scanned PDF
+    "bulk_download",        # full-base download in one operation
+    "open_api",             # documented open API
+    "search",               # search over the published content
+    "historical_archive",   # past years remain accessible
+    "text_layer",           # documents carry a text layer (not image-only scans)
+    "lai_channel",          # Access-to-Information request channel is published
+    "data_dictionary",      # fields are documented in a data dictionary
+    "open_licence",         # reuse terms / open licence are stated
+]
+
+#: Timeliness bands (days since the portal's last update): fresh portals
+#: score in full, stale ones in part, abandoned ones not at all.
+OPACITY_FRESH_DAYS = 30
+OPACITY_STALE_DAYS = 90
+
+
+def _timeliness_score(days_since_update):
+    days = int(days_since_update)
+    if days < 0:
+        raise ValueError("days_since_update must not be negative")
+    if days <= OPACITY_FRESH_DAYS:
+        return 1.0
+    if days <= OPACITY_STALE_DAYS:
+        return 0.5
+    return 0.0
+
+
+def _opacity_level(score):
+    if score >= 80:
+        return "transparent"
+    if score >= 50:
+        return "partial"
+    if score >= 25:
+        return "opaque"
+    return "critical"
+
+
+@dataclass
+class OpacityFinding:
+    portal: str
+    days_since_update: int
+    dimensions: dict = field(default_factory=dict)
+    timeliness: float = 0.0
+    score: float = 0.0
+    level: str = "critical"  # transparent | partial | opaque | critical
+    missing: list = field(default_factory=list)
+
+
+def compute_opacity(snapshot):
+    """Portal Opacity Index of ONE portal snapshot (Paper §5.7).
+
+    snapshot: dict with key ``portal``, key ``days_since_update`` (int) and
+    one boolean per name in :data:`OPACITY_DIMENSIONS`; a missing boolean
+    counts as absent (False) and is listed in ``missing`` — never assumed
+    present. Score = 100 x (sum of dimensions + timeliness) / 10, so every
+    dimension is worth exactly 10 points and the arithmetic can be checked
+    by hand from the finding itself.
+    """
+    dims = {name: bool(snapshot.get(name, False)) for name in OPACITY_DIMENSIONS}
+    timeliness = _timeliness_score(snapshot["days_since_update"])
+    score = round(100.0 * (sum(dims.values()) + timeliness) / 10.0, 1)
+    missing = [name for name, ok in dims.items() if not ok]
+    if timeliness == 0.0:
+        missing.append("timeliness")
+    return OpacityFinding(
+        portal=str(snapshot["portal"]), days_since_update=int(snapshot["days_since_update"]),
+        dimensions=dims, timeliness=timeliness, score=score,
+        level=_opacity_level(score), missing=missing)
+
+
+def rank_opacity(snapshots):
+    """Findings for many snapshots, most opaque first (score ascending,
+    portal name as tie-break) — the public ranking order of Paper §5.7."""
+    return sorted((compute_opacity(s) for s in snapshots),
+                  key=lambda f: (f.score, f.portal))
+
+
+#: Bundled SYNTHETIC portal snapshots: fictitious portals only, created to
+#: demonstrate and test the index across its whole range. They do not
+#: describe any real portal or public body.
+SYNTHETIC_PORTAL_SNAPSHOTS = [
+    {"portal": "Portal Alfa (fictitious)", "days_since_update": 3,
+     "machine_readable": True, "bulk_download": True, "open_api": True,
+     "search": True, "historical_archive": True, "text_layer": True,
+     "lai_channel": True, "data_dictionary": True, "open_licence": True},
+    {"portal": "Portal Beta (fictitious)", "days_since_update": 45,
+     "machine_readable": True, "bulk_download": False, "open_api": False,
+     "search": True, "historical_archive": True, "text_layer": True,
+     "lai_channel": True, "data_dictionary": False, "open_licence": True},
+    {"portal": "Portal Delta (fictitious)", "days_since_update": 60,
+     "machine_readable": True, "bulk_download": False, "open_api": False,
+     "search": True, "historical_archive": False, "text_layer": False,
+     "lai_channel": True, "data_dictionary": False, "open_licence": False},
+    {"portal": "Portal Gama (fictitious)", "days_since_update": 120,
+     "machine_readable": False, "bulk_download": False, "open_api": False,
+     "search": True, "historical_archive": False, "text_layer": False,
+     "lai_channel": True, "data_dictionary": False, "open_licence": False},
+]
