@@ -28,4 +28,5 @@ jobs:
           PYTHONPATH=src python -m vigia_ai regional examples/sobrepreco_regional.csv > /dev/null
           PYTHONPATH=src python -m vigia_ai compat examples/compat.csv > /dev/null
           PYTHONPATH=src python -m vigia_ai graph examples/graph.csv > /dev/null
+          PYTHONPATH=src python -m vigia_ai semantic examples/semantic.csv > /dev/null
           PYTHONPATH=src python -m vigia_ai city-mirror --config examples/city/city.config.json --snapshot-a examples/city/snapshot-a --snapshot-b examples/city/snapshot-b > /dev/null

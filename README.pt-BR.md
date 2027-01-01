@@ -57,6 +57,8 @@ vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai regional      examples/sobrepreco_regional.csv
 vigia-ai opacity       examples/opacity.csv
 vigia-ai compat        examples/compat.csv
+vigia-ai graph         examples/graph.csv
+vigia-ai semantic      examples/semantic.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # ou, sem instalar:
@@ -94,6 +96,10 @@ Recurso carimbado só pode comprar o que a sua finalidade permite. O detector `c
 ## Grafo societário: lances de cobertura e empresas de fachada (Paper §5.9)
 
 Cartéis são relacionais. O detector `graph` constrói um grafo local no estilo QSA (empresas, sócios, endereços, licitações) a partir de registros de lances e pontua cada empresa com pesos publicados somando 100: sócio compartilhado (25), endereço compartilhado (15), lance de cobertura (30 — par que se encontra em ≥2 licitações, um lado vencendo todas as compartilhadas e o outro nenhuma), vencedora jovem (15) e capital magro (15 — total vencido >10× o capital social). ≥50 é crítico, ≥25 é alerta. Um sinal é indício qualificado, nunca prova. O exemplo embutido é **sintético** (um par de cobertura crítico, uma vencedora jovem de capital magro em alerta, uma independente limpa).
+
+## Protótipo de padronização semântica (Paper §5.10)
+
+Descrições livres do mesmo item são redigidas de formas diferentes em cada licitação. O detector `semantic` mapeia uma descrição para a entrada mais próxima de um catálogo padronizado (código CATMAT/CATSER, unidade, capítulo NCM) por similaridade de cosseno sobre embeddings locais determinísticos por hashing (unigramas de palavras + trigramas de caracteres, apenas biblioteca padrão — sem modelo externo, sem rede), e extrai a medida explícita do texto. Similaridade ≥0,45 padroniza; 0,25–0,45 é apenas candidata para revisão humana; abaixo de 0,25 a descrição fica sem correspondência e não recebe código. O catálogo embutido é **sintético** (códigos fictícios `SYN-`, não as tabelas oficiais).
 
 ## Roadmap
 

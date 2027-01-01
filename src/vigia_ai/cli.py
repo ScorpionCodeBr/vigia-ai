@@ -31,6 +31,10 @@ CSV schemas (one file per detector):
                                      5.9; QSA-style partner/address links,
                                      cover-bidding and shell-company
                                      heuristics over SYNTHETIC bid records)
+  semantic:      description         (CATMAT/NCM semantic standardisation
+                                     prototype, Paper 5.10; deterministic
+                                     local hashing embeddings over the
+                                     bundled SYNTHETIC catalogue)
 
 Subcommand ``city-mirror`` (Paper 5.5, One-City Mirror Kit):
 
@@ -52,10 +56,13 @@ from .detectors import (
     COMPAT_MATRIX,
     COVER_MIN_COBIDS,
     DEFAULT_TETO_BRL,
+    EMBED_DIM,
     GRAPH_SIGNAL_WEIGHTS,
     LIMIT_ART75,
     OPACITY_DIMENSIONS,
     REGIONAL_MIN_SAMPLES,
+    SEMANTIC_MATCH_THRESHOLD,
+    SEMANTIC_REVIEW_THRESHOLD,
     SHELL_CAPITAL_MULTIPLE,
     SHELL_YOUNG_MONTHS,
     analyse_graph,
@@ -69,6 +76,7 @@ from .detectors import (
     compute_opacity,
     regional_robust_z,
     robust_z,
+    standardise_records,
 )
 
 _TRUE_WORDS = {"true", "1", "yes", "y", "sim", "s", "verdadeiro"}
@@ -158,6 +166,18 @@ def run(detector, path, teto=DEFAULT_TETO_BRL):
                   "shell_capital_multiple": SHELL_CAPITAL_MULTIPLE,
                   "levels": ">=50 critical, >=25 alert, else ok",
                   "note": "signals are qualified indications, never proof"}
+    elif detector == "semantic":
+        findings = [asdict(f) for f in standardise_records(rows)]
+        params = {"embed_dim": EMBED_DIM,
+                  "encoder": "deterministic local hashing embeddings "
+                             "(word unigrams + character 3-grams, SHA-256)",
+                  "match_threshold": SEMANTIC_MATCH_THRESHOLD,
+                  "review_threshold": SEMANTIC_REVIEW_THRESHOLD,
+                  "catalogue": "bundled SYNTHETIC demonstration catalogue "
+                               "(fictitious SYN- codes, not official "
+                               "CATMAT/CATSER tables)",
+                  "levels": ">=match standardised, >=review candidate for "
+                            "human review, else unmatched with no code"}
     elif detector == "benford":
         values = [float(r["amount"]) for r in rows]
         findings = [asdict(check_benford(values))]
@@ -222,7 +242,7 @@ def main(argv=None):
         prog="vigia-ai",
         description="Deterministic public-budget auditing detectors (VIGIA-AI).")
     parser.add_argument("detector",
-                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional", "opacity", "compat", "graph"])
+                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional", "opacity", "compat", "graph", "semantic"])
     parser.add_argument("csv", help="input CSV file (see module docstring for schemas)")
     parser.add_argument("--teto", type=float, default=DEFAULT_TETO_BRL,
                         help="constitutional ceiling in BRL (teto detector only)")

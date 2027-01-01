@@ -7,8 +7,11 @@ input data and parameters.
 
 from __future__ import annotations
 
+import hashlib
 import math
+import re
 import statistics
+import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -876,3 +879,202 @@ SYNTHETIC_PORTAL_SNAPSHOTS = [
      "search": True, "historical_archive": False, "text_layer": False,
      "lai_channel": True, "data_dictionary": False, "open_licence": False},
 ]
+
+
+# ---------------------------------------------------------------------------
+# D1 — CATMAT/NCM semantic standardisation prototype (local embeddings)
+# ---------------------------------------------------------------------------
+#
+# Paper §4.1 step 1, as a *prototype*: free-text tender descriptions are
+# mapped to the closest entry of a standardised catalogue (CATMAT/CATSER
+# code + NCM chapter) by cosine similarity over dense vectors. The vectors
+# here are deterministic *hashing embeddings* built locally from word and
+# character n-gram features — no external model, no network, no download —
+# so every mapping is reproducible bit-for-bit on any machine. A production
+# deployment can swap the encoder for a trained language model behind the
+# same interface; the thresholds, the catalogue contract and the honesty
+# rules (a weak match is never presented as a standardisation) stay.
+
+#: Embedding dimension of the local hashing encoder.
+EMBED_DIM = 128
+
+#: Similarity at or above which a description is standardised to the best
+#: catalogue entry.
+SEMANTIC_MATCH_THRESHOLD = 0.45
+
+#: Similarity at or above which (but below the match threshold) the best
+#: entry is offered as a candidate for human review — never as a match.
+SEMANTIC_REVIEW_THRESHOLD = 0.25
+
+#: Bundled SYNTHETIC demonstration catalogue. Codes are fictitious
+#: demonstration identifiers (``SYN-`` prefix), NOT real CATMAT/CATSER
+#: codes; the NCM chapters are the real chapter numbers the fictitious
+#: entries would fall under. A deployment replaces this catalogue with the
+#: official CATMAT/CATSER and NCM tables in force and records that
+#: provenance in its report.
+SYNTHETIC_CATALOGUE = [
+    {"code": "SYN-CATMAT-001", "system": "CATMAT", "canonical": "Notebook portátil",
+     "unit": "un", "ncm_chapter": "84"},
+    {"code": "SYN-CATMAT-002", "system": "CATMAT", "canonical": "Papel A4 para impressão",
+     "unit": "resma", "ncm_chapter": "48"},
+    {"code": "SYN-CATMAT-003", "system": "CATMAT", "canonical": "Arroz branco tipo 1",
+     "unit": "kg", "ncm_chapter": "10"},
+    {"code": "SYN-CATMAT-004", "system": "CATMAT", "canonical": "Óleo diesel",
+     "unit": "l", "ncm_chapter": "27"},
+    {"code": "SYN-CATMAT-005", "system": "CATMAT", "canonical": "Medicamento insulina",
+     "unit": "frasco", "ncm_chapter": "30"},
+    {"code": "SYN-CATMAT-006", "system": "CATMAT", "canonical": "Mesa escolar de madeira",
+     "unit": "un", "ncm_chapter": "94"},
+    {"code": "SYN-CATMAT-007", "system": "CATMAT", "canonical": "Álcool etílico 70%",
+     "unit": "l", "ncm_chapter": "22"},
+    {"code": "SYN-CATSER-001", "system": "CATSER", "canonical": "Serviço de limpeza predial",
+     "unit": "mes", "ncm_chapter": ""},
+]
+
+_STOPWORDS = {
+    "a", "o", "as", "os", "de", "da", "do", "das", "dos", "e", "em", "para",
+    "com", "sem", "tipo", "unidade", "un", "und",
+}
+
+_MEASURE_RE = re.compile(
+    r"(?<![a-z0-9])(\d+(?:[.,]\d+)?)\s*(kg|g|mg|l|ml|litros?|quilos?|gramas?|resmas?|"
+    r"pacotes?|caixas?|frascos?|unidades?|un|und|mes|meses)\b")
+
+#: Mass/volume units outrank packaging units when both appear ("pacote 5 kg"
+#: is a 5 kg item, not a quantity of one).
+_MEASURE_PRIMARY = {"kg", "g", "mg", "l", "ml"}
+
+_MEASURE_CANON = {
+    "litro": "l", "litros": "l", "quilo": "kg", "quilos": "kg",
+    "grama": "g", "gramas": "g", "resma": "resma", "resmas": "resma",
+    "pacote": "pacote", "pacotes": "pacote", "caixa": "caixa",
+    "caixas": "caixa", "frasco": "frasco", "frascos": "frasco",
+    "unidade": "un", "unidades": "un", "und": "un", "meses": "mes",
+}
+
+
+def _semantic_tokens(text):
+    """Normalised content tokens: lowercase, accents stripped, stopwords out."""
+    raw = unicodedata.normalize("NFKD", str(text or "").lower())
+    raw = "".join(c for c in raw if not unicodedata.combining(c))
+    return [t for t in re.findall(r"[a-z0-9]+", raw) if t not in _STOPWORDS]
+
+
+def embed_text(text, dim=EMBED_DIM):
+    """Deterministic local hashing embedding of a description.
+
+    Features are word unigrams (weight 1.0) and character 3-grams of each
+    word (weight 0.5, so spelling variants and inflections still land near
+    each other), hashed with SHA-256 into ``dim`` buckets with a signed
+    projection, then L2-normalised. Pure function of the text: the same
+    description always yields the same vector, on any machine, offline.
+    An empty/contentless description yields the zero vector.
+    """
+    vec = [0.0] * dim
+    for token in _semantic_tokens(text):
+        features = [(token, 1.0)]
+        padded = f"#{token}#"
+        features += [(padded[i:i + 3], 0.5) for i in range(len(padded) - 2)]
+        for feat, weight in features:
+            digest = hashlib.sha256(feat.encode("utf-8")).digest()
+            bucket = int.from_bytes(digest[:4], "big") % dim
+            sign = 1.0 if digest[4] % 2 == 0 else -1.0
+            vec[bucket] += sign * weight
+    norm = math.sqrt(sum(v * v for v in vec))
+    if norm == 0.0:
+        return vec
+    return [v / norm for v in vec]
+
+
+def cosine_similarity(a, b):
+    """Cosine similarity of two vectors (0.0 when either is the zero vector)."""
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(x * x for x in b))
+    if na == 0.0 or nb == 0.0:
+        return 0.0
+    return sum(x * y for x, y in zip(a, b)) / (na * nb)
+
+
+def extract_measure(text):
+    """First explicit quantity+unit in a description, normalised.
+
+    Returns ``{"quantity": float, "unit": str}`` or ``None`` when the text
+    carries no measure (Paper §4.1: unit of measure and volume/weight are
+    extracted alongside the standardised code, never invented).
+    """
+    raw = unicodedata.normalize("NFKD", str(text or "").lower())
+    raw = "".join(c for c in raw if not unicodedata.combining(c))
+    matches = list(_MEASURE_RE.finditer(raw))
+    if not matches:
+        return None
+    chosen = next((m for m in matches
+                   if _MEASURE_CANON.get(m.group(2), m.group(2)) in _MEASURE_PRIMARY),
+                  matches[0])
+    unit = _MEASURE_CANON.get(chosen.group(2), chosen.group(2))
+    return {"quantity": float(chosen.group(1).replace(",", ".")), "unit": unit}
+
+
+@dataclass
+class SemanticFinding:
+    description: str
+    code: str = ""
+    system: str = ""
+    canonical: str = ""
+    unit: str = ""
+    ncm_chapter: str = ""
+    similarity: float = 0.0
+    runner_up_similarity: float = 0.0
+    margin: float = 0.0
+    measure: object = None
+    level: str = "unmatched"  # "standardised" | "review" | "unmatched"
+    matched: bool = False
+
+
+def standardise_description(description, catalogue=None,
+                            match_threshold=SEMANTIC_MATCH_THRESHOLD,
+                            review_threshold=SEMANTIC_REVIEW_THRESHOLD):
+    """Map one free-text description to its closest catalogue entry.
+
+    Levels: best similarity >= ``match_threshold`` -> ``standardised``
+    (``matched`` true, code filled); >= ``review_threshold`` ->
+    ``review`` (best entry offered as a candidate, code still filled so a
+    human can judge it, ``matched`` false); below -> ``unmatched`` with no
+    code at all — a weak resemblance is never dressed up as a mapping.
+    The runner-up similarity and the margin are published so a reviewer can
+    see when two entries compete for the same description.
+    """
+    catalogue = SYNTHETIC_CATALOGUE if catalogue is None else catalogue
+    query = embed_text(description)
+    scored = sorted(
+        ((cosine_similarity(query, embed_text(e["canonical"])), e)
+         for e in catalogue),
+        key=lambda p: (-p[0], p[1]["code"]))
+    if not scored:
+        return SemanticFinding(description=str(description or ""))
+    best_sim, best = scored[0]
+    runner = scored[1][0] if len(scored) > 1 else 0.0
+    finding = SemanticFinding(
+        description=str(description or ""),
+        similarity=round(best_sim, 4),
+        runner_up_similarity=round(runner, 4),
+        margin=round(best_sim - runner, 4),
+        measure=extract_measure(description))
+    if best_sim >= review_threshold:
+        finding.code = best["code"]
+        finding.system = best["system"]
+        finding.canonical = best["canonical"]
+        finding.unit = best["unit"]
+        finding.ncm_chapter = best["ncm_chapter"]
+    if best_sim >= match_threshold:
+        finding.level = "standardised"
+        finding.matched = True
+    elif best_sim >= review_threshold:
+        finding.level = "review"
+    return finding
+
+
+def standardise_records(records, catalogue=None):
+    """Apply :func:`standardise_description` to record dicts with a
+    ``description`` key, preserving input order."""
+    return [standardise_description(r.get("description", ""), catalogue=catalogue)
+            for r in records]

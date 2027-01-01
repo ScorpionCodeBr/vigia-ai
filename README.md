@@ -57,6 +57,8 @@ vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai regional      examples/sobrepreco_regional.csv
 vigia-ai opacity       examples/opacity.csv
 vigia-ai compat        examples/compat.csv
+vigia-ai graph         examples/graph.csv
+vigia-ai semantic      examples/semantic.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # or, without installing:
@@ -94,6 +96,10 @@ Earmarked money may only buy what its purpose allows. The `compat` detector cros
 ## Corporate graph: cover bidding and shell companies (Paper §5.9)
 
 Cartels are relational. The `graph` detector builds a local QSA-style graph (companies, partners, addresses, tenders) from bid records and scores each company with published weights summing to 100: shared partner (25), shared address (15), cover bidding (30 — a pair meeting in ≥2 tenders, one side winning all shared tenders, the other none), young winner (15) and thin capital (15 — total won >10× share capital). ≥50 is critical, ≥25 an alert. A signal is a qualified indication, never proof. The bundled example is **synthetic** (a critical cover pair, an alert young thin winner, a clean independent).
+
+## Semantic standardisation prototype (Paper §5.10)
+
+Free-text descriptions of the same item are worded differently in every tender. The `semantic` detector maps a description to the closest entry of a standardised catalogue (CATMAT/CATSER code, unit, NCM chapter) by cosine similarity over deterministic local hashing embeddings (word unigrams + character 3-grams, standard library only — no external model, no network), and extracts the explicit measure in the text. Similarity ≥0.45 standardises; 0.25–0.45 is a candidate for human review only; below 0.25 the description is unmatched and gets no code. The bundled catalogue is **synthetic** (fictitious `SYN-` codes, not the official tables).
 
 ## Roadmap
 

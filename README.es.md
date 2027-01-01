@@ -57,6 +57,8 @@ vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai regional      examples/sobrepreco_regional.csv
 vigia-ai opacity       examples/opacity.csv
 vigia-ai compat        examples/compat.csv
+vigia-ai graph         examples/graph.csv
+vigia-ai semantic      examples/semantic.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # o, sin instalar:
@@ -94,6 +96,10 @@ El dinero etiquetado solo puede comprar lo que su finalidad permite. El detector
 ## Grafo societario: ofertas de cobertura y empresas fantasma (Artículo §5.9)
 
 Los carteles son relacionales. El detector `graph` construye un grafo local al estilo QSA (empresas, socios, direcciones, licitaciones) a partir de registros de ofertas y puntúa cada empresa con pesos publicados que suman 100: socio compartido (25), dirección compartida (15), oferta de cobertura (30 — par que se encuentra en ≥2 licitaciones, un lado ganando todas las compartidas y el otro ninguna), ganadora joven (15) y capital escaso (15 — total ganado >10× el capital social). ≥50 es crítico, ≥25 es alerta. Una señal es un indicio cualificado, nunca una prueba. El ejemplo incluido es **sintético** (un par de cobertura crítico, una ganadora joven de capital escaso en alerta, una independiente limpia).
+
+## Prototipo de estandarización semántica (Artículo §5.10)
+
+Las descripciones libres del mismo artículo se redactan de formas distintas en cada licitación. El detector `semantic` asigna una descripción a la entrada más cercana de un catálogo estandarizado (código CATMAT/CATSER, unidad, capítulo NCM) por similitud de coseno sobre embeddings locales determinísticos por hashing (unigramas de palabras + trigramas de caracteres, solo biblioteca estándar — sin modelo externo, sin red), y extrae la medida explícita del texto. Una similitud ≥0,45 estandariza; 0,25–0,45 es solo candidata para revisión humana; por debajo de 0,25 la descripción queda sin correspondencia y no recibe código. El catálogo incluido es **sintético** (códigos ficticios `SYN-`, no las tablas oficiales).
 
 ## Hoja de ruta
 
