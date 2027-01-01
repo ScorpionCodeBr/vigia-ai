@@ -56,6 +56,7 @@ vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai regional      examples/sobrepreco_regional.csv
 vigia-ai opacity       examples/opacity.csv
+vigia-ai compat        examples/compat.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # or, without installing:
@@ -85,6 +86,10 @@ A single national basket errs in both directions: it condemns fair prices in the
 ## Portal Opacity Index (Paper §5.7)
 
 Some portals cannot be audited at all — scanned PDFs only, no bulk download, no API, months without an update. The `opacity` detector scores a portal snapshot over ten verifiable dimensions worth 10 points each (machine-readable data, bulk download, open API, search, historical archive, text layer, LAI channel, data dictionary, open licence, timeliness), publishes the missing dimensions alongside the score, and ranks portals most opaque first: ≥80 transparent, ≥50 partial, ≥25 opaque, below 25 critical. The bundled snapshots are **synthetic** (fictitious portals spanning all four bands).
+
+## Budget-line compatibility matrix (Paper §5.8)
+
+Earmarked money may only buy what its purpose allows. The `compat` detector crosses each purchase against its programme's allowlist — NCM chapters of the item and CNAE divisions of the supplier — for **PNAE** (school meals), **FUNDEB** (basic education) and **SUS** (health), with double verification: when both codes are present, both must match, and a purchase with no codes is reported **unverifiable**, never assumed compatible. The bundled matrix is **synthetic** (demonstration allowlists, not a legal opinion).
 
 ## Roadmap
 

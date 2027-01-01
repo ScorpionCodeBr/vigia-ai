@@ -56,6 +56,7 @@ vigia-ai fracionamento examples/fracionamento.csv
 vigia-ai sobrepreco    examples/sobrepreco.csv
 vigia-ai regional      examples/sobrepreco_regional.csv
 vigia-ai opacity       examples/opacity.csv
+vigia-ai compat        examples/compat.csv
 vigia-ai benford       examples/benford.csv
 vigia-ai edital        examples/edital.csv
 # o, sin instalar:
@@ -85,6 +86,10 @@ Una cesta nacional única yerra en ambos sentidos: condena precios justos en el 
 ## Índice de Opacidad de Portales (Artículo §5.7)
 
 Algunos portales simplemente no pueden auditarse: solo PDF escaneados, sin descarga masiva, sin API, meses sin actualización. El detector `opacity` puntúa una instantánea del portal en diez dimensiones verificables de 10 puntos cada una (datos legibles por máquina, descarga masiva, API abierta, búsqueda, archivo histórico, capa de texto, canal de la LAI, diccionario de datos, licencia abierta, actualidad), publica las dimensiones ausentes junto con el puntaje y ordena los portales del más opaco al más transparente: ≥80 transparente, ≥50 parcial, ≥25 opaco, por debajo de 25 crítico. Las instantáneas incluidas son **sintéticas** (portales ficticios que cubren las cuatro bandas).
+
+## Matriz de compatibilidad de fondos etiquetados (Artículo §5.8)
+
+El dinero etiquetado solo puede comprar lo que su finalidad permite. El detector `compat` cruza cada compra con la lista blanca de su programa — capítulos NCM del ítem y divisiones CNAE del proveedor — para **PNAE** (alimentación escolar), **FUNDEB** (educación básica) y **SUS** (salud), con doble verificación: cuando ambos códigos están presentes, ambos deben coincidir, y una compra sin ningún código se registra como **no verificable**, nunca presuntamente compatible. La matriz incluida es **sintética** (allowlists de demostración, no es un dictamen jurídico).
 
 ## Hoja de ruta
 

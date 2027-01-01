@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vigia-ai"
-version = "0.1.2"
+version = "0.1.3"
 description = "Open architecture for continuous AI-assisted public-budget auditing: deterministic compliance-as-code detectors, robust statistics and reproducible citizen auditing."
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }

@@ -20,6 +20,11 @@ CSV schemas (one file per detector):
                  data_dictionary,open_licence
                                      (Portal Opacity Index, Paper 5.7; booleans
                                      as true/false, 1/0 or yes/no)
+  compat:        program,item,ncm,cnae
+                                     (budget-line x NCM/CNAE compatibility
+                                     matrix, Paper 5.8; programme =
+                                     PNAE|FUNDEB|SUS, bundled SYNTHETIC
+                                     demonstration allowlists)
 
 Subcommand ``city-mirror`` (Paper 5.5, One-City Mirror Kit):
 
@@ -38,11 +43,13 @@ from dataclasses import asdict
 
 from . import __version__
 from .detectors import (
+    COMPAT_MATRIX,
     DEFAULT_TETO_BRL,
     LIMIT_ART75,
     OPACITY_DIMENSIONS,
     REGIONAL_MIN_SAMPLES,
     check_benford,
+    check_compat_records,
     check_fracionamento,
     check_brand_restriction,
     check_teto,
@@ -119,6 +126,14 @@ def run(detector, path, teto=DEFAULT_TETO_BRL):
         params = {"dimensions": OPACITY_DIMENSIONS, "points_per_dimension": 10,
                   "timeliness": "1.0 if <=30 days, 0.5 if <=90 days, else 0.0",
                   "levels": ">=80 transparent, >=50 partial, >=25 opaque, else critical"}
+    elif detector == "compat":
+        findings = [asdict(f) for f in check_compat_records(rows)]
+        params = {"programmes": sorted(COMPAT_MATRIX),
+                  "rule": "compatible only if every supplied code (NCM chapter "
+                          "and CNAE division) is on the programme allowlist; "
+                          "no code supplied = unverifiable",
+                  "matrix": "bundled SYNTHETIC demonstration allowlists "
+                            "(demonstration data, not a legal opinion)"}
     elif detector == "benford":
         values = [float(r["amount"]) for r in rows]
         findings = [asdict(check_benford(values))]
@@ -183,7 +198,7 @@ def main(argv=None):
         prog="vigia-ai",
         description="Deterministic public-budget auditing detectors (VIGIA-AI).")
     parser.add_argument("detector",
-                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional", "opacity"])
+                        choices=["teto", "idi", "fracionamento", "sobrepreco", "benford", "edital", "regional", "opacity", "compat"])
     parser.add_argument("csv", help="input CSV file (see module docstring for schemas)")
     parser.add_argument("--teto", type=float, default=DEFAULT_TETO_BRL,
                         help="constitutional ceiling in BRL (teto detector only)")

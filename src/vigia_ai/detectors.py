@@ -553,6 +553,108 @@ def rank_opacity(snapshots):
                   key=lambda f: (f.score, f.portal))
 
 
+# ---------------------------------------------------------------------------
+# E1 — Budget-line x NCM/CNAE compatibility matrix (PNAE/FUNDEB/SUS)
+# ---------------------------------------------------------------------------
+
+#: Demonstration compatibility matrix for earmarked budget lines: programme
+#: -> allowed NCM chapters (first 2 digits) and allowed CNAE divisions
+#: (first 2 digits). This bundled matrix is SYNTHETIC demonstration data
+#: that implements the STRUCTURE defined in the Paper (each earmarked
+#: account carries an allowlist of compatible NCM chapters and CNAE
+#: divisions); a deployment replaces the lists with the allowlists in
+#: force for its own programmes and records that provenance in its report.
+#: It is not, by itself, a legal opinion on any real purchase.
+COMPAT_MATRIX = {
+    "PNAE": {  # school meals: food, agriculture and food trade
+        "ncm_chapters": {"01", "02", "03", "04", "05", "07", "08", "09",
+                         "10", "11", "12", "15", "16", "17", "18", "19",
+                         "20", "21", "22"},
+        "cnae_divisions": {"01", "02", "10", "11", "46", "47"},
+    },
+    "FUNDEB": {  # basic education: books, paper, school material, furniture
+        "ncm_chapters": {"39", "40", "48", "49", "84", "85", "90", "94",
+                         "95", "96"},
+        "cnae_divisions": {"31", "32", "41", "43", "47", "58", "59", "85"},
+    },
+    "SUS": {  # health: medicines, medical instruments and health services
+        "ncm_chapters": {"28", "29", "30", "33", "38", "39", "40", "84",
+                         "85", "90", "94"},
+        "cnae_divisions": {"21", "32", "38", "46", "81", "86", "87"},
+    },
+}
+
+
+def _code_prefix(code):
+    """First two digits of an NCM/CNAE code, or None when no code is given.
+
+    Codes may arrive formatted ("0901.21.00", "86.10-1") or bare ("30");
+    only the digits matter. A value with fewer than two digits carries no
+    chapter/division and is treated as missing, never guessed.
+    """
+    if code is None:
+        return None
+    digits = "".join(ch for ch in str(code) if ch.isdigit())
+    return digits[:2] if len(digits) >= 2 else None
+
+
+@dataclass
+class CompatFinding:
+    program: str
+    item: str
+    ncm: str | None
+    cnae: str | None
+    ncm_chapter: str | None
+    cnae_division: str | None
+    ncm_allowed: bool | None  # None when no NCM code was supplied
+    cnae_allowed: bool | None  # None when no CNAE code was supplied
+    level: str  # "compatible" | "incompatible" | "unverifiable"
+    flagged: bool
+
+
+def check_compat(program, item, ncm=None, cnae=None, matrix=None):
+    """Deterministic budget-line compatibility check (Paper section 5.8).
+
+    Double verification: when BOTH codes are supplied, the purchase is
+    compatible only if the NCM chapter AND the supplier CNAE division are
+    both on the programme allowlist — one matching code never launders the
+    other. When only one code is supplied, the verdict rests on that code
+    alone and the other field records ``None``. When neither is supplied
+    the level is ``"unverifiable"`` (not compatible, not flagged as
+    incompatible): missing codes are reported, never assumed compatible.
+    """
+    matrix = matrix if matrix is not None else COMPAT_MATRIX
+    prog = str(program).strip().upper()
+    if prog not in matrix:
+        raise ValueError(f"unknown programme: {program!r}")
+    allow = matrix[prog]
+    chapter = _code_prefix(ncm)
+    division = _code_prefix(cnae)
+    ncm_allowed = None if chapter is None else chapter in allow["ncm_chapters"]
+    cnae_allowed = None if division is None else division in allow["cnae_divisions"]
+    checks = [v for v in (ncm_allowed, cnae_allowed) if v is not None]
+    if not checks:
+        level = "unverifiable"
+    elif all(checks):
+        level = "compatible"
+    else:
+        level = "incompatible"
+    return CompatFinding(
+        program=prog, item=str(item),
+        ncm=(str(ncm) if ncm not in (None, "") else None),
+        cnae=(str(cnae) if cnae not in (None, "") else None),
+        ncm_chapter=chapter, cnae_division=division,
+        ncm_allowed=ncm_allowed, cnae_allowed=cnae_allowed,
+        level=level, flagged=(level == "incompatible"))
+
+
+def check_compat_records(records, matrix=None):
+    """Apply :func:`check_compat` to record dicts with keys ``program``,
+    ``item`` and optional ``ncm`` / ``cnae``, preserving input order."""
+    return [check_compat(r["program"], r["item"], ncm=r.get("ncm"),
+                         cnae=r.get("cnae"), matrix=matrix) for r in records]
+
+
 #: Bundled SYNTHETIC portal snapshots: fictitious portals only, created to
 #: demonstrate and test the index across its whole range. They do not
 #: describe any real portal or public body.
