@@ -101,6 +101,10 @@ Cartels are relational. The `graph` detector builds a local QSA-style graph (com
 
 Free-text descriptions of the same item are worded differently in every tender. The `semantic` detector maps a description to the closest entry of a standardised catalogue (CATMAT/CATSER code, unit, NCM chapter) by cosine similarity over deterministic local hashing embeddings (word unigrams + character 3-grams, standard library only — no external model, no network), and extracts the explicit measure in the text. Similarity ≥0.45 standardises; 0.25–0.45 is a candidate for human review only; below 0.25 the description is unmatched and gets no code. The bundled catalogue is **synthetic** (fictitious `SYN-` codes, not the official tables).
 
+## Local UI + dossier and draft representation (Paper §5.11)
+
+Reports become civic action. `vigia-ai dossier report.json [more.json ...]` consolidates detector JSON reports into a deterministic Markdown **technical dossier** (per-report summary, flagged findings in full, reproducibility annex with input SHA-256, code version and parameters) and, with `--representation draft.md`, a **draft representation** to an oversight body — a draft only: blank addressee/author/signature fields, never sent or signed by the tool. `vigia-ai ui` serves a self-contained **local web UI** on 127.0.0.1 only (or `--write ui.html` for a standalone page) that summarises reports and generates the dossier entirely in the citizen's browser — no file leaves the device. A flagged finding is a qualified indication, never proof; semantic review candidates are not flagged.
+
 ## Roadmap
 
 - **Phase 1 (MVP):** PNCP / Federal Transparency Portal / QSA connectors; deterministic splitting and overpricing engine. *(Detector engine slice delivered in this repository.)*

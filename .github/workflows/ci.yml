@@ -30,3 +30,6 @@ jobs:
           PYTHONPATH=src python -m vigia_ai graph examples/graph.csv > /dev/null
           PYTHONPATH=src python -m vigia_ai semantic examples/semantic.csv > /dev/null
           PYTHONPATH=src python -m vigia_ai city-mirror --config examples/city/city.config.json --snapshot-a examples/city/snapshot-a --snapshot-b examples/city/snapshot-b > /dev/null
+          PYTHONPATH=src python -m vigia_ai sobrepreco examples/sobrepreco.csv -o /tmp/report.json
+          PYTHONPATH=src python -m vigia_ai dossier /tmp/report.json -o /tmp/dossier.md --representation /tmp/minuta.md
+          PYTHONPATH=src python -m vigia_ai ui --write /tmp/ui.html

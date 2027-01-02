@@ -36,6 +36,12 @@ CSV schemas (one file per detector):
                                      local hashing embeddings over the
                                      bundled SYNTHETIC catalogue)
 
+Subcommands ``dossier`` and ``ui`` (Paper 5.11, E3 civic action):
+
+  vigia-ai dossier report.json [report2.json ...] [--lang pt|en|es]
+      [--entity NAME] [-o dossier.md] [--representation draft.md]
+  vigia-ai ui [--port 8765] [--lang pt|en|es] [--write ui.html]
+
 Subcommand ``city-mirror`` (Paper 5.5, One-City Mirror Kit):
 
   vigia-ai city-mirror --config city.json --snapshot-a DIR_A --snapshot-b DIR_B \
@@ -234,10 +240,62 @@ def _main_city_mirror(argv):
     return 0
 
 
+def _main_dossier(argv):
+    parser = argparse.ArgumentParser(
+        prog="vigia-ai dossier",
+        description="E3: build a technical dossier and/or a DRAFT "
+                    "representation from detector JSON reports (Paper 5.11). "
+                    "The draft is never sent anywhere by this tool.")
+    parser.add_argument("reports", nargs="+", help="detector JSON report files")
+    parser.add_argument("--lang", default="pt", choices=["pt", "en", "es"])
+    parser.add_argument("--entity", default="",
+                        help="body examined, printed on both documents")
+    parser.add_argument("-o", "--output", help="write the dossier Markdown here "
+                                               "(default: stdout)")
+    parser.add_argument("--representation",
+                        help="also write the DRAFT representation Markdown here")
+    args = parser.parse_args(argv)
+    from .dossier import load_report, render_dossier, render_representation
+    reports = [load_report(p) for p in args.reports]
+    dossier = render_dossier(reports, lang=args.lang, entity=args.entity)
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as fh:
+            fh.write(dossier)
+    else:
+        print(dossier)
+    if args.representation:
+        with open(args.representation, "w", encoding="utf-8") as fh:
+            fh.write(render_representation(reports, lang=args.lang,
+                                           entity=args.entity))
+    return 0
+
+
+def _main_ui(argv):
+    parser = argparse.ArgumentParser(
+        prog="vigia-ai ui",
+        description="E3: local web UI (Paper 5.11) — a self-contained page "
+                    "served on 127.0.0.1 only, or written out with --write.")
+    parser.add_argument("--lang", default="pt", choices=["pt", "en", "es"])
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--write", help="write the standalone UI HTML to this "
+                                        "file instead of serving it")
+    args = parser.parse_args(argv)
+    from .dossier import render_ui_html, serve_ui
+    if args.write:
+        with open(args.write, "w", encoding="utf-8") as fh:
+            fh.write(render_ui_html(args.lang))
+        return 0
+    return serve_ui(port=args.port, lang=args.lang)
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "city-mirror":
         return _main_city_mirror(argv[1:])
+    if argv and argv[0] == "dossier":
+        return _main_dossier(argv[1:])
+    if argv and argv[0] == "ui":
+        return _main_ui(argv[1:])
     parser = argparse.ArgumentParser(
         prog="vigia-ai",
         description="Deterministic public-budget auditing detectors (VIGIA-AI).")

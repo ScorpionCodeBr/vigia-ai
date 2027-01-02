@@ -101,6 +101,10 @@ Cartéis são relacionais. O detector `graph` constrói um grafo local no estilo
 
 Descrições livres do mesmo item são redigidas de formas diferentes em cada licitação. O detector `semantic` mapeia uma descrição para a entrada mais próxima de um catálogo padronizado (código CATMAT/CATSER, unidade, capítulo NCM) por similaridade de cosseno sobre embeddings locais determinísticos por hashing (unigramas de palavras + trigramas de caracteres, apenas biblioteca padrão — sem modelo externo, sem rede), e extrai a medida explícita do texto. Similaridade ≥0,45 padroniza; 0,25–0,45 é apenas candidata para revisão humana; abaixo de 0,25 a descrição fica sem correspondência e não recebe código. O catálogo embutido é **sintético** (códigos fictícios `SYN-`, não as tabelas oficiais).
 
+## Interface local + dossiê e minuta de representação (Paper §5.11)
+
+Relatórios viram ação cívica. `vigia-ai dossier relatorio.json [outros.json ...]` consolida relatórios JSON dos detectores em um **dossiê técnico** Markdown determinístico (resumo por relatório, achados sinalizados em texto integral, anexo de reprodutibilidade com SHA-256 da entrada, versão do código e parâmetros) e, com `--representation minuta.md`, uma **minuta de representação** a um órgão de controle — apenas minuta: campos de destinatário, autor e assinatura em branco, nunca enviada nem assinada pela ferramenta. `vigia-ai ui` serve uma **interface web local** autocontida apenas em 127.0.0.1 (ou `--write ui.html` para uma página avulsa) que resume relatórios e gera o dossiê inteiramente no navegador do cidadão — nenhum arquivo sai do aparelho. Achado sinalizado é indício qualificado, nunca prova; candidatos semânticos em revisão não são sinalizados.
+
 ## Roadmap
 
 - **Fase 1 (MVP):** Conectores para PNCP, Portal da Transparência Federal e QSA; motor determinístico de fracionamento e sobrepreço. *(Fatia do motor de detectores entregue neste repositório.)*

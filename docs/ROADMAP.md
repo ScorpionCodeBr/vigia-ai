@@ -49,12 +49,12 @@ that fraud has been *proven* in any real case. All bundled data is synthetic.
 ### E. Phase 3 and 4 — ceiling at scale and civic action (3)
 - [x] E1 — Budget-line × NCM/CNAE compatibility matrix (PNAE/FUNDEB/SUS allowlists) as a deterministic detector
 - [x] E2 — Portal Opacity Index over synthetic portal snapshots
-- [ ] E3 — Local web UI + dossier/draft-representation generator from detector reports
+- [x] E3 — Local web UI + dossier/draft-representation generator from detector reports
 
 ### F. Municipal scaling — One-City Mirror (1, added 2026-12-31)
 - [x] F1 — One-City Mirror Kit (Paper §5.5): forkable kit mirroring ONE municipality end-to-end (official gazette + PNCP procurement + council spending) from a JSON city config; snapshot ingestion with SHA-256 per file and per record; existing detectors over mirrored procurement; weekly diff ("what changed this week") as Markdown + JSON; trilingual recipe in `city-kit/` with a GitHub Actions weekly-workflow example; synthetic example city with two snapshots one week apart
 
-**Progress on this ruler: 21 / 22 sub-milestones = 95% of v1.0.**
+**Progress on this ruler: 22 / 22 sub-milestones = 100% of v1.0.**
 (Before the 2026-12-31 expansion: 15 / 21 = 71%; after F1: 16 / 22 = 73%.)
 
 ## Versioning
